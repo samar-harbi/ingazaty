@@ -1101,6 +1101,52 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
 #studentList .head:after{content:'اضغطي على إضافة طالبة لإظهار نموذج الإضافة';display:block;color:#777;font-size:12px}
 </style>
 
+
+<script id="ingazati-profile-student-cloud-save-v3">
+(function(){
+ 'use strict';
+ const API='https://xzybdqefqnaxivelfnvb.supabase.co/functions/v1/ingazati-api';
+ const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXJib3NlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NDk0ODMsImV4cCI6MjExMjMyNTQ4M30.NQOQZnrDfZAn_tCAplfNcyS4DQOs-93amY2ISJm6KYc';
+ let saving=false;
+ async function persistRoster(){
+  const token=window.__ingazatiSessionToken;
+  if(!token)throw new Error('انتهت الجلسة، سجلي الدخول مجددًا.');
+  const payload={names:Array.from(names),codes:{...studentCodes},ids:{...((window._ingazatiStudentIds)||{})}};
+  const r=await fetch(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'save',scope:'roster',payload})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)throw new Error(d.message||d.error||'لم يؤكد الخادم حفظ بيانات الطالبة.');
+  return d;
+ }
+ document.addEventListener('click',async function(e){
+  const b=e.target.closest('#saveProfileStudent');
+  if(!b)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(saving)return;saving=true;b.disabled=true;
+  const oldName=String(current||'');
+  const nn=document.getElementById('profileEditName')?.value.trim()||'';
+  const cc=(document.getElementById('profileEditCode')?.value||'').trim().replace(/\s+/g,'');
+  const ix=names.indexOf(oldName);
+  if(!nn||!cc){alert('أدخلي الاسم والرمز.');b.disabled=false;saving=false;return;}
+  if(ix<0){alert('تعذر تحديد ملف الطالبة. حدّثي الصفحة وحاولي مجددًا.');b.disabled=false;saving=false;return;}
+  if(names.some((x,j)=>j!==ix&&x===nn)){alert('الاسم مستخدم بالفعل.');b.disabled=false;saving=false;return;}
+  if(Object.entries(studentCodes).some(([n,c])=>n!==oldName&&String(c)===cc)){alert('رمز الدخول مستخدم لطالبة أخرى.');b.disabled=false;saving=false;return;}
+  const oldCode=studentCodes[oldName],oldItems=data[oldName],sid=(window._ingazatiStudentIds||{})[oldName];
+  try{
+   if(nn!==oldName){delete data[oldName];data[nn]=oldItems||[];delete studentCodes[oldName];names[ix]=nn;if(sid){window._ingazatiStudentIds[nn]=sid;delete window._ingazatiStudentIds[oldName];}}
+   studentCodes[nn]=cc;current=nn;
+   await persistRoster();
+   document.getElementById('studentName').textContent='ملف الطالبة: '+current;
+   alert('تم حفظ اسم الطالبة ورمز دخولها في قاعدة البيانات السحابية.');
+  }catch(err){
+   if(nn!==oldName){delete data[nn];data[oldName]=oldItems||[];names[ix]=oldName;delete studentCodes[nn];if(sid){window._ingazatiStudentIds[oldName]=sid;delete window._ingazatiStudentIds[nn];}}
+   else if(oldCode!==undefined)studentCodes[oldName]=oldCode;
+   current=oldName;
+   document.getElementById('studentName').textContent='ملف الطالبة: '+oldName;
+   alert('لم يتم تأكيد الحفظ السحابي: '+err.message);
+  }finally{b.disabled=false;saving=false;}
+ },true);
+})();
+</script>
 </body></html>
 
 <style id="student-page-v37">
