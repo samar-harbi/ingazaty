@@ -1247,3 +1247,16 @@ const oldDel=window.deleteStudentAccount;window.deleteStudentAccount=async funct
 document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){const name=($('studentWelcome')?.textContent||'').replace(/^أهلاً\\s*/,'').replace(/\\s*🌸$/,'');setTimeout(async()=>{try{await saveStudent(name);}catch(err){const s=$('studentSheetStatus');if(s)s.textContent='تعذر الإرسال إلى المعلمة: '+err.message;}},0);}if(e.target?.id==='teacherLogoutV34'){token='';role='';studentId='';}},true);
 })();
 </script>
+
+<script id="ingazati-cloud-notifications-v1">
+(function(){
+ const API='https://xzybdqefqnaxivelfnvb.supabase.co/functions/v1/ingazati-api';
+ const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk2NzQ5NDgzLCJleHAiOjIxMTIzMjU0ODN9.NQOQZnrDfZAn_tCAplfNcyS4DQOs-93amY2ISJm6KYc';
+ const read=()=>{try{return JSON.parse(localStorage.getItem('ingazati_a40_notifications')||'[]')}catch(_){return[]}};
+ document.addEventListener('a40-notice-change',async()=>{
+   const t=document.getElementById('teacherLogoutV34');
+   if(!t||t.style.display==='none')return;
+   try{const r=await fetch(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+(window.__ingazatiSessionToken||''),'Content-Type':'application/json'},body:JSON.stringify({action:'save',scope:'notifications',payload:{items:read().slice(0,60)}})});if(!r.ok)throw new Error('save failed');}catch(e){console.warn('Cloud notification save failed',e);}
+ });
+})();
+</script>
