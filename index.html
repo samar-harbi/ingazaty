@@ -1429,7 +1429,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
   const header=document.querySelector('body > header');
   const host=header?.querySelector('.hero-illustration');
   const studentView=document.getElementById('studentView');
-  if(role!=='teacher'||!host||!header||header.style.display==='none'||(studentView&&studentView.style.display!=='none'))return;
+  if(window.__ingazatiSessionRole!=='teacher'||!host||!header||header.style.display==='none'||(studentView&&studentView.style.display!=='none'))return;
   if(document.getElementById('teacherNoticeBell'))return;
   const wrap=document.createElement('div');
   wrap.id='teacherNoticeBellWrap';
