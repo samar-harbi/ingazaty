@@ -1435,7 +1435,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
   wrap.id='teacherNoticeBellWrap';
   wrap.style.cssText='position:relative;display:flex;justify-content:center;margin:10px auto 0;width:100%;z-index:1000;';
   wrap.innerHTML='<button id="teacherNoticeBell" class="btn soft" type="button" aria-label="تنبيهات المعلمة">🔔 <span id="teacherNoticeCount">0</span></button><div id="teacherNoticePanel" class="uploadbox" style="display:none;position:absolute;z-index:10000;top:46px;right:50%;transform:translateX(50%);width:min(320px,90vw);max-height:300px;overflow:auto;background:white;box-shadow:0 8px 24px #26384d22"><b>تنبيهات المعلمة</b><div id="notificationList" class="a40-notices">لا توجد تنبيهات جديدة.</div></div>';
-  host.appendChild(wrap);
+  host.insertAdjacentElement('afterend',wrap);
   wrap.querySelector('#teacherNoticeBell').addEventListener('click',()=>{
    const panel=document.getElementById('teacherNoticePanel');
    panel.style.display=panel.style.display==='none'?'block':'none';
