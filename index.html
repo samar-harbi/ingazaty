@@ -1160,92 +1160,91 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
 })();
 </script>
 
-<script id="ingazati-delete-cloud-silent-v1">
+<script id="ingazati-delete-cloud-silent-v2">
 (function(){
  'use strict';
  const API='https://xzybdqefqnaxivelfnvb.supabase.co/functions/v1/ingazati-api';
- const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk2NzQ5NDgzLCJleHAiOjIxMTIzMjU0ODN9.NQOQZnrDfZAn_tCAplfNcyS4DQOs-93amY2ISJm6KYc';
- let deleting=false;
- async function persistCloudRoster(){
-   const token=window.__ingazatiSessionToken;
-   if(!token) throw new Error('انتهت الجلسة؛ سجلي الدخول مجددًا.');
-   const payload={names:Array.from(names),codes:{...studentCodes},ids:{...((window._ingazatiStudentIds)||{})}};
-   const response=await fetch(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'save',scope:'roster',payload})});
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok) throw new Error(result.message||result.error||'تعذر حفظ القائمة السحابية.');
-   return result;
+ const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXJib3NlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NDk0ODMsImV4cCI6MjExMjMyNTQ4M30.NQOQZnrDfZAn_tCAplfNcyS4DQOs-93amY2ISJm6KYc';
+ let busy=false;
+ async function saveRosterCloud(){
+  const token=window.__ingazatiSessionToken;
+  if(!token)throw new Error('انتهت الجلسة؛ سجلي الدخول مجددًا.');
+  const payload={names:Array.from(names),codes:{...studentCodes},ids:{...((window._ingazatiStudentIds)||{})}};
+  const r=await fetch(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'save',scope:'roster',payload})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||d.ok===false)throw new Error(d.message||d.error||'لم يؤكد الخادم حفظ القائمة.');
+  return d;
  }
- function closeDeleteModal(){
-   const modal=document.getElementById('manageConfirmV33');
-   if(modal) modal.style.display='none';
+ function render(){window.refreshStudentCards?.();}
+ function errorMessage(e){const el=document.getElementById('gateError');if(el)el.textContent='لم يتم الحفظ السحابي: '+(e?.message||'حدث خطأ غير متوقع.');else console.error(e);}
+ function restoreRoster(snapshot){
+  names.splice(0,names.length,...snapshot.names);
+  Object.keys(studentCodes).forEach(k=>delete studentCodes[k]);
+  Object.assign(studentCodes,snapshot.codes);
+  Object.keys(window._ingazatiStudentIds||{}).forEach(k=>delete window._ingazatiStudentIds[k]);
+  Object.assign(window._ingazatiStudentIds||(window._ingazatiStudentIds={}),snapshot.ids);
+  Object.keys(data).forEach(k=>{if(!snapshot.names.includes(k)&&!snapshot.dataKeys.includes(k))delete data[k];});
+  render();
  }
- function showSaveError(error){
-   const target=document.getElementById('gateError')||document.getElementById('studentManageList');
-   if(target) target.textContent='لم يُحفظ الحذف؛ بقيت القائمة كما كانت. '+(error&&error.message||'');
+ function snapshotRoster(){return {names:Array.from(names),codes:{...studentCodes},ids:{...((window._ingazatiStudentIds)||{})},dataKeys:Object.keys(data)};}
+ async function commitChange(before){
+  try{await saveRosterCloud();render();return true;}
+  catch(e){restoreRoster(before);errorMessage(e);return false;}
  }
- document.addEventListener('click',async function(event){
-   const yes=event.target.closest('#manageYesV33');
-   if(!yes)return;
-   event.preventDefault();
-   event.stopImmediatePropagation();
-   if(deleting)return;
-   const modal=document.getElementById('manageConfirmV33');
-   const text=document.getElementById('manageConfirmTextV33');
-   const match=(text?.textContent||'').match(/حذف ملف (.+)\؟/);
-   const name=match?match[1]:null;
-   const index=name?names.indexOf(name):-1;
-   if(index<0){closeDeleteModal();return;}
-   deleting=true;
-   yes.disabled=true;
-   const previousNames=Array.from(names);
-   const previousCodes={...studentCodes};
-   const removedName=names[index];
-   names.splice(index,1);
-   delete studentCodes[removedName];
-   try{
-     await persistCloudRoster();
-     if(current===removedName){
-       current='';
-       document.getElementById('profile')?.classList.add('hidden');
-       document.getElementById('home')?.classList.remove('hidden');
-     }
-     window.refreshStudentCards?.();
-     closeDeleteModal();
-   }catch(error){
-     names.splice(0,names.length,...previousNames);
-     Object.keys(studentCodes).forEach(key=>delete studentCodes[key]);
-     Object.assign(studentCodes,previousCodes);
-     window.refreshStudentCards?.();
-     showSaveError(error);
-   }finally{
-     deleting=false;
-     yes.disabled=false;
-   }
- },true);
- window.deleteStudentAccount=async function(index){
-   index=Number(index);
-   if(!Number.isInteger(index)||index<0||index>=names.length)return;
-   const removedName=names[index];
-   if(!window.confirm('تأكيد حذف ملف '+removedName+' من قائمة الطالبات؟'))return;
-   const previousNames=Array.from(names),previousCodes={...studentCodes};
-   names.splice(index,1);
-   delete studentCodes[removedName];
-   try{
-     await persistCloudRoster();
-     if(current===removedName){
-       current='';
-       document.getElementById('profile')?.classList.add('hidden');
-       document.getElementById('home')?.classList.remove('hidden');
-     }
-     window.refreshStudentCards?.();
-   }catch(error){
-     names.splice(0,names.length,...previousNames);
-     Object.keys(studentCodes).forEach(key=>delete studentCodes[key]);
-     Object.assign(studentCodes,previousCodes);
-     window.refreshStudentCards?.();
-     showSaveError(error);
-   }
+ window.deleteStudentAccount=async function(i){
+  i=Number(i);if(!Number.isInteger(i)||i<0||i>=names.length||busy)return;
+  if(!window.confirm('تأكيد حذف ملف '+names[i]+' من قائمة الطالبات؟'))return;
+  busy=true;const before=snapshotRoster();const removed=names[i];
+  names.splice(i,1);delete studentCodes[removed];
+  try{
+   if(!await commitChange(before))return;
+   if(current===removed){current='';document.getElementById('profile')?.classList.add('hidden');document.getElementById('home')?.classList.remove('hidden');}
+  }catch(e){restoreRoster(before);errorMessage(e);}
+  finally{busy=false;}
  };
+ window.saveStudentAccount=async function(i){
+  i=Number(i);if(!Number.isInteger(i)||i<0||i>=names.length||busy)return;
+  const old=names[i],newName=document.getElementById('editName'+i)?.value.trim(),newCode=document.getElementById('editCode'+i)?.value.trim().replace(/\s+/g,'');
+  if(!newName||!newCode){errorMessage(new Error('أدخلي اسم الطالبة ورمز الدخول.'));return;}
+  if(names.some((n,j)=>j!==i&&n===newName)){errorMessage(new Error('اسم الطالبة موجود بالفعل.'));return;}
+  if(Object.entries(studentCodes).some(([n,c])=>n!==old&&c===newCode)){errorMessage(new Error('رمز الدخول مستخدم لطالبة أخرى.'));return;}
+  busy=true;const before=snapshotRoster();const sid=(window._ingazatiStudentIds||{})[old];
+  try{
+   if(newName!==old){names[i]=newName;data[newName]=data[old]||[];delete data[old];delete studentCodes[old];if(sid){window._ingazatiStudentIds[newName]=sid;delete window._ingazatiStudentIds[old];}if(current===old)current=newName;}
+   studentCodes[newName]=newCode;
+   await commitChange(before);
+  }catch(e){restoreRoster(before);errorMessage(e);}
+  finally{busy=false;}
+ };
+ window.addStudentAccount=async function(){
+  if(busy)return;
+  const ni=document.getElementById('newStudentName'),ci=document.getElementById('newStudentCode');
+  const n=(ni?.value||'').trim(),c=(ci?.value||'').trim().replace(/\s+/g,'');
+  if(!n||!c){errorMessage(new Error('أدخلي اسم الطالبة ورمز الدخول.'));return;}
+  if(names.includes(n)||Object.values(studentCodes).includes(c)){errorMessage(new Error('الاسم أو الرمز مستخدم بالفعل.'));return;}
+  busy=true;const before=snapshotRoster();
+  try{names.push(n);studentCodes[n]=c;data[n]=data[n]||[];await commitChange(before);if(ni)ni.value='';if(ci)ci.value='';}
+  catch(e){restoreRoster(before);errorMessage(e);}
+  finally{busy=false;}
+ };
+ document.addEventListener('click',async function(e){
+  const yes=e.target.closest('#manageYesV33');if(!yes)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(busy)return;
+  const label=document.getElementById('manageConfirmTextV33')?.textContent||'';
+  const m=label.match(/حذف ملف\s+(.+?)\؟/);
+  const index=m?names.indexOf(m[1]):-1;
+  if(index<0){const modal=document.getElementById('manageConfirmV33');if(modal)modal.style.display='none';return;}
+  busy=true;yes.disabled=true;const before=snapshotRoster(),removed=names[index];
+  names.splice(index,1);delete studentCodes[removed];
+  try{
+   if(await commitChange(before)){
+    if(current===removed){current='';document.getElementById('profile')?.classList.add('hidden');document.getElementById('home')?.classList.remove('hidden');}
+    const modal=document.getElementById('manageConfirmV33');if(modal)modal.style.display='none';
+   }
+  }catch(err){restoreRoster(before);errorMessage(err);}
+  finally{busy=false;yes.disabled=false;}
+ },true);
 })();
 </script>
 </body></html>
