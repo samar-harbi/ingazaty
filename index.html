@@ -349,7 +349,7 @@ header{background:transparent!important;background-image:none!important;padding:
 </header>
 <main>
 <section id="home">
-<div class="head"><div><h2>مرحباً بكِ في منصة إنجازاتي</h2><p>لوحة المعلمة لإدارة ملفات الطالبات والإثراءات التعليمية.</p></div><div class="notification-wrap"><button type="button" id="notificationBell" class="btn soft" onclick="toggleNotifications()" aria-label="التنبيهات">🔔 <span id="notificationCount">0</span></button><div id="notificationPanel" class="uploadbox" style="display:none;position:absolute;z-index:20;left:20px;top:70px;min-width:260px;max-width:340px"><b>التنبيهات</b><div id="notificationList" class="muted">لا توجد تنبيهات جديدة.</div></div></div></div>
+<div class="head"><div><h2>مرحباً بكِ في منصة إنجازاتي</h2><p>لوحة المعلمة لإدارة ملفات الطالبات والإثراءات التعليمية.</p></div></div>
 <div class="entry-grid">
 <button class="entry-card files-card" onclick="showStudentList()"><span class="entry-icon"><svg aria-hidden="true" viewbox="0 0 64 64"><path d="M7 18a5 5 0 0 1 5-5h15l7 7h18a5 5 0 0 1 5 5v23a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="4"></path><path d="M8 25h48" stroke="currentColor" stroke-linecap="round" stroke-width="4"></path><circle cx="32" cy="38" fill="currentColor" r="6"></circle><path d="M21 49c2-8 20-8 22 0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"></path></svg></span><strong>ملفات الطالبات</strong><small>إضافة الواجبات، متابعة الحلول، والتصحيح والتعزيز</small><span class="entry-link">الدخول إلى الملفات ←</span></button>
 <button class="entry-card posts-card" onclick="showPosts()"><span class="entry-icon"><svg aria-hidden="true" viewbox="0 0 64 64"><rect fill="none" height="44" rx="7" stroke="currentColor" stroke-width="4" width="50" x="7" y="10"></rect><circle cx="22" cy="24" fill="currentColor" r="5"></circle><path d="m12 47 14-14 9 9 7-7 10 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path></svg></span><strong>الإثراءات</strong><small>إضافة الصور والفيديوهات والملفات التعليمية لإثراء تعلم الطالبات</small><span class="entry-link">الدخول إلى المنشورات ←</span></button>
@@ -1412,29 +1412,9 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
  function rgbToHex(rgb){const m=rgb.match(/\\d+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(v=>Number(v).toString(16).padStart(2,'0')).join(''):'#315cba';}
  const toolsObserver=new MutationObserver(()=>{if(document.getElementById('teacherSheetCanvas')){injectTools();if(document.querySelector('.a40-stamp-tools'))toolsObserver.disconnect();}});
  toolsObserver.observe(document.body,{childList:true,subtree:true});injectTools();
- function ensureGlobalBell(){
-   if(document.getElementById('a40GlobalBell'))return;
-   const wrap=document.createElement('div');wrap.id='a40GlobalBell';wrap.style.cssText='position:fixed;top:14px;right:14px;z-index:99999;direction:rtl';
-   wrap.innerHTML='<button type="button" class="btn soft" id="a40GlobalBellBtn" style="box-shadow:0 3px 14px #0002;background:#fff">🔔 <span id="a40GlobalBellCount">0</span></button><div id="a40GlobalBellPanel" class="uploadbox a40-notices" style="display:none;position:absolute;right:0;top:48px;width:min(340px,88vw);max-height:55vh;overflow:auto;background:#fff;box-shadow:0 8px 28px #0002"><b>التنبيهات</b><div id="a40GlobalBellList">لا توجد تنبيهات جديدة.</div></div>';
-   document.body.appendChild(wrap);
-   document.getElementById('a40GlobalBellBtn').onclick=()=>{const panel=document.getElementById('a40GlobalBellPanel');panel.style.display=panel.style.display==='none'?'block':'none';if(panel.style.display==='block'){localStorage.setItem(KEY,JSON.stringify(read().map(x=>({...x,seen:true}))));renderNotices();}};
- }
- const baseRenderNotices=renderNotices;
- renderNotices=function(){
-   baseRenderNotices();
-   const list=document.getElementById('a40GlobalBellList'),count=document.getElementById('a40GlobalBellCount');
-   if(list){const all=read();list.innerHTML=all.length?all.map(x=>'<div class="a40-notice">🔔 '+String(x.message).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'<br><small>'+x.at+'</small></div>').join(''):'لا توجد تنبيهات جديدة.';}
-   if(count)count.textContent=read().filter(x=>!x.seen).length;
- };
- function keepGlobalBell(){
-   ensureGlobalBell();
-   const fixed=document.getElementById('a40GlobalBell');
-   if(fixed){fixed.style.position='fixed';fixed.style.top='14px';fixed.style.right='14px';fixed.style.zIndex='999999';}
-   const oldBell=document.getElementById('notificationBell');
-   if(oldBell){const oldWrap=oldBell.closest('.notification-wrap');if(oldWrap)oldWrap.style.display='none';}
- }
- keepGlobalBell();renderNotices();
- const bellObserver=new MutationObserver(()=>{keepGlobalBell();});
- bellObserver.observe(document.body,{childList:true,subtree:true});
+ // Remove legacy teacher/global bells. The student bell beside the student name remains.
+ document.getElementById('a40GlobalBell')?.remove();
+ document.getElementById('notificationBell')?.closest('.notification-wrap')?.remove();
+
 })();
 </script>
