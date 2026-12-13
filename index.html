@@ -1453,6 +1453,10 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
  if(teacherHeaderForBell)teacherBellObserver.observe(teacherHeaderForBell,{attributes:true,attributeFilter:['style','class']});
  const teacherStudentViewForBell=document.getElementById('studentView');
  if(teacherStudentViewForBell)teacherBellObserver.observe(teacherStudentViewForBell,{attributes:true,attributeFilter:['style','class']});
+ const teacherGateForBell=document.getElementById('accessGate');
+ if(teacherGateForBell)teacherBellObserver.observe(teacherGateForBell,{attributes:true,attributeFilter:['style','class']});
+ const teacherMainForBell=document.querySelector('main');
+ if(teacherMainForBell)teacherBellObserver.observe(teacherMainForBell,{attributes:true,attributeFilter:['style','class']});
  addTeacherBell();
  // Student bell
  const addStudentBell=()=>{const studentView=document.getElementById('studentView');if(!studentView||getComputedStyle(studentView).display==='none')return;const top=document.querySelector('.student-page-top');if(top&&!document.getElementById('studentNoticeBell')){const wrap=document.createElement('div');wrap.style.position='relative';wrap.innerHTML='<button id="studentNoticeBell" class="btn soft" type="button">🔔 <span id="studentNoticeCount">!</span></button><div id="studentNoticePanel" class="uploadbox" style="display:none;position:absolute;z-index:100;right:0;top:45px;min-width:260px;background:white"><b>تنبيهاتي</b><div id="studentNoticeList" class="a40-notices">لا توجد تنبيهات.</div></div>';top.appendChild(wrap);wrap.querySelector('button').onclick=()=>{const p=document.getElementById('studentNoticePanel');p.style.display=p.style.display==='none'?'block':'none';if(p.style.display==='block'){const arr=read().map(x=>x.target==='student'?{...x,seen:true}:x);localStorage.setItem(KEY,JSON.stringify(arr));renderNotices();}};renderNotices();}};
