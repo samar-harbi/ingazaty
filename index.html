@@ -1183,10 +1183,11 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
   Object.assign(studentCodes,snapshot.codes);
   Object.keys(window._ingazatiStudentIds||{}).forEach(k=>delete window._ingazatiStudentIds[k]);
   Object.assign(window._ingazatiStudentIds||(window._ingazatiStudentIds={}),snapshot.ids);
-  Object.keys(data).forEach(k=>{if(!snapshot.names.includes(k)&&!snapshot.dataKeys.includes(k))delete data[k];});
+  Object.keys(data).forEach(k=>delete data[k]);
+  Object.assign(data,snapshot.data);
   render();
  }
- function snapshotRoster(){return {names:Array.from(names),codes:{...studentCodes},ids:{...((window._ingazatiStudentIds)||{})},dataKeys:Object.keys(data)};}
+ function snapshotRoster(){return {names:Array.from(names),codes:{...studentCodes},ids:{...((window._ingazatiStudentIds)||{})},data:{...data}};}
  async function commitChange(before){
   try{await saveRosterCloud();render();return true;}
   catch(e){restoreRoster(before);errorMessage(e);return false;}
