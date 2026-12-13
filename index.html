@@ -1408,6 +1408,15 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
    if(list){const all=read();list.innerHTML=all.length?all.map(x=>'<div class="a40-notice">🔔 '+String(x.message).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'<br><small>'+x.at+'</small></div>').join(''):'لا توجد تنبيهات جديدة.';}
    if(count)count.textContent=read().filter(x=>!x.seen).length;
  };
- ensureGlobalBell();renderNotices();
+ function keepGlobalBell(){
+   ensureGlobalBell();
+   const fixed=document.getElementById('a40GlobalBell');
+   if(fixed){fixed.style.position='fixed';fixed.style.top='14px';fixed.style.right='14px';fixed.style.zIndex='999999';}
+   const oldBell=document.getElementById('notificationBell');
+   if(oldBell){const oldWrap=oldBell.closest('.notification-wrap');if(oldWrap)oldWrap.style.display='none';}
+ }
+ keepGlobalBell();renderNotices();
+ const bellObserver=new MutationObserver(()=>{keepGlobalBell();});
+ bellObserver.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
