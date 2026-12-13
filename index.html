@@ -719,6 +719,23 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
  const header=document.querySelector('body > header');
  const studentView=document.getElementById('studentView');
  let activeStudent='';
+ window.__restoreStudentView=function(name){
+   if(!name)throw new Error('تعذر تحديد ملف الطالبة.');
+   activeStudent=name;
+   if(gate)gate.style.display='none';
+   if(header)header.style.display='none';
+   if(main)main.style.display='none';
+   document.querySelectorAll('.files-card').forEach(x=>x.style.display='none');
+   studentView.style.display='block';
+   const bannerHost=document.getElementById('studentBanner');
+   if(bannerHost&&header&&!bannerHost.firstElementChild){
+     const banner=header.cloneNode(true);banner.removeAttribute('id');banner.classList.add('student-banner-copy');bannerHost.appendChild(banner);
+   }
+   const welcome=document.getElementById('studentWelcome');
+   if(welcome)welcome.textContent='أهلاً '+activeStudent+' 🌸';
+   renderStudentTasks();renderStudentPosts();
+   window.scrollTo(0,0);
+ };
  const teacherBox=document.getElementById('teacherPasswordBox');
  document.getElementById('teacherEnter').addEventListener('click',function(){
    teacherBox.style.display='block';document.getElementById('teacherPassword').focus();
@@ -759,6 +776,7 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
    renderStudentTasks();renderStudentPosts();window.scrollTo(0,0);
  });
  window.studentLogout=function(){
+   window.__clearIngazatiSession?.();
    activeStudent='';studentView.style.display='none';if(main)main.style.display='none';if(header)header.style.display='none';
    gate.style.display='grid';document.getElementById('studentCode').value='';
    document.getElementById('gateError').textContent='تم تسجيل الخروج بنجاح.';window.scrollTo(0,0);
