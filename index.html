@@ -1335,7 +1335,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
 <script>
 (()=>{
  const KEY='ingazati_a40_notifications';
- const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+ const read=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.map(x=>x.seen===undefined?{...x,seen:true}:x):[]}catch(e){return[]}};
  function notify(target,message){const arr=read();arr.unshift({id:Date.now()+Math.random(),target,message,at:new Date().toLocaleString('ar-SA'),seen:false});localStorage.setItem(KEY,JSON.stringify(arr.slice(0,60)));window.dispatchEvent(new Event('a40-notice-change'));}
  function renderNotices(){const student=document.getElementById('studentNoticeList');if(student){const a=read().filter(x=>x.target==='student');student.innerHTML=a.length?a.map(x=>`<div class="a40-notice">🔔 ${x.message}<br><small>${x.at}</small></div>`).join(''):'لا توجد تنبيهات جديدة.';}
  const teacher=document.getElementById('notificationList');if(teacher){const a=read().filter(x=>x.target==='teacher');teacher.innerHTML=a.length?a.map(x=>`<div class="a40-notice">🔔 ${x.message}<br><small>${x.at}</small></div>`).join(''):'لا توجد تنبيهات جديدة.';const c=document.getElementById('notificationCount');if(c)c.textContent=a.filter(x=>!x.seen).length;}}
