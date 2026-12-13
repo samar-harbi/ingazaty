@@ -1429,7 +1429,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
   const header=document.querySelector('body > header');
   const host=header?.querySelector('.hero-illustration');
   const copy=header?.querySelector('.hero-copy');
-  if(host&&copy&&host.parentElement===copy.parentElement&&host.nextElementSibling!==copy)copy.parentElement.insertBefore(host,copy);
+  if(host&&copy&&host.parentElement===copy.parentElement)copy.parentElement.insertBefore(host,copy);
   const studentView=document.getElementById('studentView');
   if(window.__ingazatiSessionRole!=='teacher'||!host||!header||header.style.display==='none'||(studentView&&studentView.style.display!=='none'))return;
   if(document.getElementById('teacherNoticeBell'))return;
@@ -1449,11 +1449,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
   renderNotices();
  };
  const teacherBellObserver=new MutationObserver(addTeacherBell);
- teacherBellObserver.observe(document.body,{childList:true,subtree:true});
- const teacherHeaderForBell=document.querySelector('body > header');
- if(teacherHeaderForBell)teacherBellObserver.observe(teacherHeaderForBell,{attributes:true,attributeFilter:['style']});
- const teacherStudentViewForBell=document.getElementById('studentView');
- if(teacherStudentViewForBell)teacherBellObserver.observe(teacherStudentViewForBell,{attributes:true,attributeFilter:['style','class']});
+ teacherBellObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
  addTeacherBell();
  // Student bell
  const addStudentBell=()=>{const top=document.querySelector('.student-page-top');if(top&&!document.getElementById('studentNoticeBell')){const wrap=document.createElement('div');wrap.style.position='relative';wrap.innerHTML='<button id="studentNoticeBell" class="btn soft" type="button">🔔 <span id="studentNoticeCount">!</span></button><div id="studentNoticePanel" class="uploadbox" style="display:none;position:absolute;z-index:100;right:0;top:45px;min-width:260px;background:white"><b>تنبيهاتي</b><div id="studentNoticeList" class="a40-notices">لا توجد تنبيهات.</div></div>';top.appendChild(wrap);wrap.querySelector('button').onclick=()=>{const p=document.getElementById('studentNoticePanel');p.style.display=p.style.display==='none'?'block':'none';if(p.style.display==='block'){const arr=read().map(x=>x.target==='student'?{...x,seen:true}:x);localStorage.setItem(KEY,JSON.stringify(arr));renderNotices();}};renderNotices();}};
