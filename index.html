@@ -1262,14 +1262,6 @@ function clearPersistedSession(){try{localStorage.removeItem(SESSION_KEY);}catch
 window.__clearIngazatiSession=clearPersistedSession;
 async function restoreSession(){const flow=authFlowVersion;let saved;try{saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch(e){saved=null;}if(!saved||!saved.token||!['teacher','student'].includes(saved.role))return;token=saved.token;role=saved.role;studentId=saved.studentId||'';accountName=saved.accountName||'';window.__ingazatiSessionToken=token;window.__ingazatiSessionRole=role;window.__ingazatiCloudName=accountName;const gate=$('accessGate'),main=document.querySelector('main'),header=document.querySelector('body > header');if(role==='teacher'){if(gate)gate.style.display='none';if(header)header.style.display='';if(main)main.style.display='';document.querySelectorAll('.files-card').forEach(x=>x.style.display='');const l=$('teacherLogoutV34');if(l)l.style.display='block';}try{await hydrate();if(flow!==authFlowVersion)return;if(role==='teacher'){if(gate)gate.style.display='none';if(header)header.style.display='';if(main)main.style.display='';document.querySelectorAll('.files-card').forEach(x=>x.style.display='');const l=$('teacherLogoutV34');if(l)l.style.display='block';}else{if(!accountName||typeof window.__restoreStudentView!=='function')throw new Error('تعذر استعادة واجهة الطالبة.');window.__restoreStudentView(accountName);}status('');}catch(e){if(flow!==authFlowVersion)return;console.warn('Session restore failed',e);if(/HTTP 401|HTTP 403|invalid.*token|expired/i.test(e.message||'')){clearPersistedSession();if(gate)gate.style.display='grid';if(main)main.style.display='none';if(header)header.style.display='none';status('انتهت صلاحية الجلسة. سجلي الدخول مرة أخرى.');}else{status('تعذر تحديث البيانات الآن؛ بقي تسجيل الدخول محفوظًا. تحققي من الاتصال ثم أعيدي المحاولة.');}}}restoreSession();
 
-window.refreshStudentMediaInbox=async function(){
- if(role!=='teacher')throw new Error('هذه الخاصية متاحة للمعلمة فقط.');
- const d=await api('load'),states=d.states||[];window.ingazatiStudentMedia={};
- const byId={};(d.students||[]).forEach(x=>byId[x.id]=x.display_name);
- for(const st of states.filter(x=>x.scope==='student_data')){const n=byId[st.student_id];if(!n)continue;window.ingazatiStudentMedia[n]=Array.isArray(st.payload?.media)?st.payload.media:[];}
- await Promise.all(Object.values(window.ingazatiStudentMedia).flat().map(async m=>{if(m.file_path)m.url=await sign(m.file_path).catch(()=> '');}));
- window.renderTeacherMediaInbox?.();return true;
-};
 window.uploadStudentMedia=async function(files){
  if(role!=='student'||!studentId||!accountName)throw new Error('يجب تسجيل الدخول بحساب الطالبة أولاً.');
  const list=Array.from(files||[]);if(!list.length)throw new Error('اختاري صورة أو فيديو أو وسيطًا أولاً.');
@@ -1448,7 +1440,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
   catch(e){if(status)status.textContent='تعذر إرسال الوسائط: '+(e.message||'حاولي مرة أخرى.');}
   finally{send.disabled=false;send.textContent='إرسال وحفظ في إنجازاتي';}
  });
- window.renderStudentMedia?.();window.renderTeacherMediaInbox?.();
+ window.renderStudentMedia?.();
 })();
 </script>
 </body></html>
