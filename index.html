@@ -384,7 +384,9 @@ header{background:transparent!important;background-image:none!important;padding:
 .student-section.is-collapsed .student-section-head:after{transform:rotate(90deg)}
 .student-section.is-collapsed>.student-file-grid,
 .student-section.is-collapsed>#studentTasks,
-.student-section.is-collapsed>#studentPostsList{display:none!important}
+.student-section.is-collapsed>#studentPostsList,
+.student-section.is-collapsed>#studentWorksList,
+.student-section.is-collapsed>.student-media-upload{display:none!important}
 @media(max-width:650px){
  #studentView .student-section{padding:9px!important;margin:7px 0!important}
  #studentView .student-section-head{min-height:34px!important;margin:0!important;gap:7px!important}
@@ -1520,7 +1522,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
 <script id="student-section-collapse-toggle">
 (function(){
  function initCollapsibleStudentSections(){
-  ['studentAssignmentsSection','studentPostsView'].forEach(function(id){
+  ['studentMediaSection','studentAssignmentsSection','studentPostsView','studentMyWorks'].forEach(function(id){
    const section=document.getElementById(id);
    const head=section&&section.querySelector('.student-section-head');
    if(!section||!head||head.dataset.collapseReady==='1')return;
