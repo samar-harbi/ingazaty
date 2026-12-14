@@ -374,6 +374,40 @@ header{background:transparent!important;background-image:none!important;padding:
   #gateError{min-height:0!important;margin-top:5px!important;font-size:11px!important}
 }
 </style>
+
+<style id="mobile-compact-collapsible-sections">
+/* أقسام مختصرة وقابلة للطي في واجهة الطالبة */
+.student-section.is-collapsed{padding-bottom:9px!important}
+.student-section .student-section-head{cursor:pointer;position:relative;user-select:none}
+.student-section .student-section-head:focus-visible{outline:2px solid #9b83bd;outline-offset:3px;border-radius:10px}
+.student-section .student-section-head:after{content:"⌄";font-size:22px;font-weight:700;color:#88739e;margin-right:auto;transition:transform .18s ease}
+.student-section.is-collapsed .student-section-head:after{transform:rotate(90deg)}
+.student-section.is-collapsed>.student-file-grid,
+.student-section.is-collapsed>#studentTasks,
+.student-section.is-collapsed>#studentPostsList{display:none!important}
+@media(max-width:650px){
+ #studentView .student-section{padding:9px!important;margin:7px 0!important}
+ #studentView .student-section-head{min-height:34px!important;margin:0!important;gap:7px!important}
+ #studentView .student-section-head>span{font-size:19px!important}
+ #studentView .student-section-head h3{font-size:15px!important;line-height:1.35!important}
+ #studentView .student-section-head p{font-size:10px!important;line-height:1.4!important}
+ #studentView .student-file-grid{gap:6px!important}
+ #studentView .student-file-card{padding:7px!important;gap:6px!important}
+ #studentView .student-file-info b{font-size:12px!important;line-height:1.4!important}
+ #studentView .student-file-info small{font-size:10px!important}
+ #studentView .student-file-preview,#studentView .student-file-icon{height:76px!important;max-height:76px!important}
+ #studentView .student-file-info .btn{font-size:11px!important;padding:6px 7px!important;min-height:32px!important}
+ #profile .items{gap:7px!important}
+ #profile .items .item{padding:8px!important;gap:7px!important;border-radius:12px!important}
+ #profile .items .item b{font-size:12px!important}
+ #profile .items .item .muted{font-size:10px!important}
+ #profile .items .item .btn{font-size:11px!important;padding:6px 8px!important}
+ #programPosts.items{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ #programPosts .item{padding:7px!important;font-size:12px!important}
+ #programPosts .item iframe{height:145px!important}
+ #programPosts .item img,#programPosts .item video{height:105px!important}
+}
+</style>
 </head>
 <body>
 <header>
@@ -393,11 +427,11 @@ header{background:transparent!important;background-image:none!important;padding:
 <div class="head"><div><h2>مرحباً بكِ في منصة إنجازاتي</h2><p>لوحة المعلمة لإدارة ملفات الطالبات والإثراءات التعليمية.</p></div></div>
 <div class="entry-grid">
 <button class="entry-card files-card" onclick="showStudentList()"><span class="entry-icon"><svg aria-hidden="true" viewbox="0 0 64 64"><path d="M7 18a5 5 0 0 1 5-5h15l7 7h18a5 5 0 0 1 5 5v23a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="4"></path><path d="M8 25h48" stroke="currentColor" stroke-linecap="round" stroke-width="4"></path><circle cx="32" cy="38" fill="currentColor" r="6"></circle><path d="M21 49c2-8 20-8 22 0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"></path></svg></span><strong>ملفات الطالبات</strong><small>إضافة الواجبات، متابعة الحلول، والتصحيح والتعزيز</small><span class="entry-link">الدخول إلى الملفات ←</span></button>
-<button class="entry-card posts-card" onclick="showPosts()"><span class="entry-icon"><svg aria-hidden="true" viewbox="0 0 64 64"><rect fill="none" height="44" rx="7" stroke="currentColor" stroke-width="4" width="50" x="7" y="10"></rect><circle cx="22" cy="24" fill="currentColor" r="5"></circle><path d="m12 47 14-14 9 9 7-7 10 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path></svg></span><strong>الإثراءات</strong><small>إضافة الصور والفيديوهات والملفات التعليمية لإثراء تعلم الطالبات</small><span class="entry-link">الدخول إلى المنشورات ←</span></button>
+<button class="entry-card posts-card" onclick="showPosts()"><span class="entry-icon"><svg aria-hidden="true" viewbox="0 0 64 64"><rect fill="none" height="44" rx="7" stroke="currentColor" stroke-width="4" width="50" x="7" y="10"></rect><circle cx="22" cy="24" fill="currentColor" r="5"></circle><path d="m12 47 14-14 9 9 7-7 10 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path></svg></span><strong>موارد وإثراءات</strong><small>إضافة الصور والفيديوهات والملفات التعليمية لإثراء تعلم الطالبات</small><span class="entry-link">الدخول إلى الموارد والإثراءات ←</span></button>
 </div>
 <section class="stats"><div class="stat"><strong>٨</strong><span>ملفات الطالبات</span></div><div class="stat"><strong id="workCount">٠</strong><span>أوراق العمل المضافة</span></div><div class="stat"><strong id="postCount">٠</strong><span>الإثراءات</span></div></section>
 <section class="panel hidden" id="studentList"><button class="btn soft back" onclick="hideSubsections()">← الرئيسية</button><div class="head"><div><h2>ملفات الطالبات</h2><p>إدارة الأسماء ورموز الدخول وفتح ملفات الطالبات.</p></div><span class="pill" id="studentTotal">٨ ملفات</span></div><div class="manage-box"><h3>إضافة طالبة جديدة</h3><div class="manage-fields"><input id="newStudentName" placeholder="اسم الطالبة الكامل"><input id="newStudentCode" placeholder="رمز الدخول مثل مها5"><button class="btn" onclick="addStudentAccount()">＋ إضافة الطالبة</button></div><p class="muted">يمكنك تعديل اسم الطالبة أو رمزها أو حذف سجلها من القائمة التالية.</p></div><div class="manage-list" id="studentManageList"></div><h3>فتح ملف الطالبة</h3><div class="grid" id="students"></div></section>
-<section class="panel hidden" id="postsSection"><button class="btn soft back" onclick="hideSubsections()">← الرئيسية</button><div class="about-head"><div><h2>إثراءات البرنامج</h2><p>انشري الصور والفيديوهات والإعلانات والملفات التعريفية.</p></div><span class="about-mark">صور · فيديو · إعلانات</span></div>
+<section class="panel hidden" id="postsSection"><button class="btn soft back" onclick="hideSubsections()">← الرئيسية</button><div class="about-head"><div><h2>موارد وإثراءات</h2><p>انشري الصور والفيديوهات والإعلانات والملفات التعريفية.</p></div><span class="about-mark">صور · فيديو · إعلانات</span></div>
 <div class="uploadbox"><h3>إضافة إثراء جديد</h3><p class="muted">يمكنك رفع صور وفيديو وملفات تعليمية، أو لصق رابط نشاط تفاعلي.</p><label for="programPost"><b>رفع ملف من جهازك</b></label><input accept=".jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.pdf,.mp4,.webm,.mov,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" id="programPost" type="file"/><br/><button class="btn" onclick="addProgramPost()">إضافة الإثراء</button><div class="link-enrichment-box" style="border:1px solid #d9e2f2;background:#f7f9fd;border-radius:14px;margin:18px 0 4px;padding:16px;text-align:right"><h4 style="margin:0 0 8px;color:#233f70">🔗 إضافة رابط نشاط تفاعلي</h4><p class="muted" style="margin:0 0 12px">الصقي رابط Wordwall أو Genially أو YouTube أو Google Drive ليظهر للطالبة ضمن الإثراءات.</p><label for="programPostTitle"><b>عنوان النشاط</b></label><input id="programPostTitle" type="text" placeholder="مثال: لعبة تفاعلية على التنوين" style="width:100%;box-sizing:border-box;margin:8px 0 12px;padding:12px;border:1px solid #cbd5e1;border-radius:10px"><label for="programPostLink"><b>الرابط المباشر</b></label><input id="programPostLink" type="url" inputmode="url" placeholder="الصقي الرابط هنا https://..." style="width:100%;box-sizing:border-box;margin:8px 0 12px;padding:13px;border:1px solid #cbd5e1;border-radius:10px;direction:ltr;text-align:left;background:#fff"><button class="btn" type="button" onclick="addProgramPostLink()">＋ إضافة النشاط التفاعلي</button></div></div><div class="items" id="programPosts"><div class="item"><span class="muted">ستظهر الإثراءات التي تضيفينها هنا.</span></div></div></section>
 </section>
 <section class="panel hidden" id="profile">
@@ -759,7 +793,7 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
  <div class="student-page-top"><button type="button" onclick="studentLogout()" class="student-exit">خروج</button><div><h2 id="studentWelcome">ملف الطالبة</h2><p>مساحتك التعليمية لمتابعة الواجبات والإثراءات.</p><small id="studentSessionStatus" role="status" aria-live="polite"></small></div></div>
  <section class="student-section" id="studentMediaSection"><div class="student-section-head"><span>📸</span><div><h3>📸 أرفقي صورك ومشاركاتك</h3><p>شاركي معلمتك صور أنشطتك ومشاركاتك، وستُحفظ تلقائيًا في قسم «أعمالي» ضمن ملف إنجازاتك.</p></div></div><div class="student-media-upload"><input id="studentMediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov,application/pdf" multiple><button type="button" class="btn rose" id="sendStudentMediaBtn">إرسال وحفظ في إنجازاتي</button><p id="studentMediaStatus" aria-live="polite">اختاري الصور أو الفيديو ثم أرسليها. ستجدينها بعد الإرسال في قسم «أعمالي».</p></div></section>
  <section class="student-section" id="studentAssignmentsSection"><div class="student-section-head"><span>📚</span><div><h3>واجباتي</h3><p>افتحي ورقة العمل وحلّي عليها مباشرة</p></div></div><div id="studentTasks" class="student-file-grid"></div></section>
- <section class="student-section" id="studentPostsView"><div class="student-section-head"><span>🌷</span><div><h3>إثراءاتي</h3><p>ملفات وصور ومواد إضافية من المعلمة</p></div></div><div id="studentPostsList" class="student-file-grid">لا توجد إثراءات حتى الآن.</div></section>
+ <section class="student-section" id="studentPostsView"><div class="student-section-head"><span>🌷</span><div><h3>كنزي التعليمي</h3><p>ملفات وصور ومواد تعليمية تساعدك في التعلّم</p></div></div><div id="studentPostsList" class="student-file-grid">لا توجد إثراءات حتى الآن.</div></section>
  <section class="student-section" id="studentMyWorks"><div class="student-section-head"><span>🗂️</span><div><h3>أعمالي</h3><p>نسخ أوراق العمل بعد تصحيح المعلمة وتعزيزها</p></div></div><div id="studentWorksList" class="student-file-grid"></div></section>
  <section class="student-section hidden" id="studentWorkEditor"></section>
 </section>
@@ -1474,6 +1508,33 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
   finally{send.disabled=false;send.textContent='إرسال وحفظ في إنجازاتي';}
  });
  window.renderStudentMedia?.();
+})();
+</script>
+
+<script id="student-section-collapse-toggle">
+(function(){
+ function initCollapsibleStudentSections(){
+  ['studentAssignmentsSection','studentPostsView'].forEach(function(id){
+   const section=document.getElementById(id);
+   const head=section&&section.querySelector('.student-section-head');
+   if(!section||!head||head.dataset.collapseReady==='1')return;
+   head.dataset.collapseReady='1';
+   head.setAttribute('role','button');
+   head.setAttribute('tabindex','0');
+   head.setAttribute('aria-expanded','false');
+   section.classList.add('is-collapsed');
+   const toggle=function(){
+    const collapsed=section.classList.toggle('is-collapsed');
+    head.setAttribute('aria-expanded',String(!collapsed));
+   };
+   head.addEventListener('click',toggle);
+   head.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}
+   });
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCollapsibleStudentSections);
+ else initCollapsibleStudentSections();
 })();
 </script>
 </body></html>
