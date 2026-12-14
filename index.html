@@ -1618,15 +1618,19 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
  function ensureBell(){
   document.getElementById('a40GlobalBell')?.remove();
   document.getElementById('notificationBell')?.closest('.notification-wrap')?.remove();
-  document.querySelectorAll('#teacherNoticeBellWrap,#studentNoticeBellWrap').forEach(x=>{if(x.id!==(role()==='teacher'?'teacherNoticeBellWrap':'studentNoticeBellWrap'))x.remove();});
+  document.querySelectorAll('#teacherNoticeBellWrap,#studentNoticeBellWrap,#notificationBell,.notification-wrap').forEach(x=>x.remove());
   const r=role();if(!r)return;
-  const host=r==='student'?document.querySelector('.student-page-top'):document.querySelector('body > header .hero-illustration');
+  const header=document.querySelector('body > header');
+  const picture=header?.querySelector('.hero-illustration img');
+  const studentTop=document.querySelector('.student-page-top');
+  const studentTitle=studentTop?.querySelector('div');
+  const host=r==='student'?studentTitle:picture?.parentElement;
   if(!host)return;
   const id='ingazatiNoticeBellWrap';
   let wrap=document.getElementById(id);
-  if(!wrap){wrap=document.createElement('div');wrap.id=id;wrap.className='ingazati-notice-wrap';wrap.innerHTML='<button type="button" class="btn soft ingazati-notice-bell" aria-label="التنبيهات">🔔 <span class="ingazati-notice-count">0</span></button><div class="ingazati-notice-panel" hidden><b>التنبيهات</b><div class="ingazati-notice-list"></div></div>';host.appendChild(wrap);
-   wrap.querySelector('button').addEventListener('click',()=>{const p=wrap.querySelector('.ingazati-notice-panel');p.hidden=!p.hidden;render();});
-  }else if(wrap.parentElement!==host)host.appendChild(wrap);
+  if(!wrap){wrap=document.createElement('div');wrap.id=id;wrap.className='ingazati-notice-wrap';wrap.innerHTML='<button type="button" class="btn soft ingazati-notice-bell" aria-label="التنبيهات">🔔 <span class="ingazati-notice-count">0</span></button><div class="ingazati-notice-panel" hidden><b>التنبيهات</b><div class="ingazati-notice-list"></div></div>';wrap.querySelector('button').addEventListener('click',()=>{const p=wrap.querySelector('.ingazati-notice-panel');p.hidden=!p.hidden;render();});}
+  if(r==='teacher'){if(wrap.parentElement!==host||picture?.nextElementSibling!==wrap)picture?.insertAdjacentElement('afterend',wrap);}
+  else{if(wrap.parentElement!==host||studentTitle?.querySelector('h2')?.nextElementSibling!==wrap)studentTitle?.querySelector('h2')?.insertAdjacentElement('afterend',wrap);}
   render();
  }
  function render(){const wrap=document.getElementById('ingazatiNoticeBellWrap');if(!wrap)return;const a=currentNotices(),count=wrap.querySelector('.ingazati-notice-count'),list=wrap.querySelector('.ingazati-notice-list');if(count)count.textContent=String(a.length);if(list)list.innerHTML=a.length?a.map(n=>'<button type="button" class="ingazati-notice-item" data-notice-id="'+esc(n.id)+'"><span>🔔</span><span><b>'+esc(n.message)+'</b><small>'+esc(n.at||'')+'</small></span></button>').join(''):'<p class="muted">لا توجد إشعارات جديدة.</p>';}
@@ -1684,7 +1688,10 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
 </style>
 
 <style id="ingazati-live-notification-styles">
-.ingazati-notice-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;z-index:100000;margin:8px auto;}
+.ingazati-notice-wrap{position:relative;display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;z-index:100000;margin:6px 10px;flex:0 0 auto}
+body>header .hero-illustration .ingazati-notice-wrap{display:flex;width:max-content;margin:10px auto 0}
+.student-page-top>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.student-page-top>div h2{margin:0}
 .ingazati-notice-bell{position:relative;min-width:48px;min-height:42px;border-radius:14px!important;font-size:18px!important}
 .ingazati-notice-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#b64d72;color:#fff;font-size:11px;font-weight:800}
 .ingazati-notice-panel{position:absolute;top:calc(100% + 8px);right:50%;transform:translateX(50%);width:min(340px,88vw);max-height:360px;overflow:auto;padding:12px;background:#fff;border:1px solid #eadde5;border-radius:16px;box-shadow:0 12px 35px #26384d25}
