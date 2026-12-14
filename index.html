@@ -1285,15 +1285,16 @@ window.addProgramPost=async function(){
  if(!allowed.includes(mime))return alert('صيغة الملف غير مدعومة. اختاري صورة أو فيديو أو PDF أو Word أو PowerPoint أو Excel أو TXT.');
  if(raw.size>50*1024*1024)return alert('حجم الملف أكبر من 50 ميجابايت. اختاري ملفًا أصغر.');
  const f=new File([raw],raw.name,{type:mime,lastModified:raw.lastModified});
+ let item=null;
  try{
   const u=await upload(f,'');
-  const item={name:f.name,type:mime,file_path:u.path,url:u.url,created:new Date().toLocaleString('ar-SA')};
+  item={name:f.name,type:mime,file_path:u.path,url:u.url,created:new Date().toLocaleString('ar-SA')};
   programPosts.unshift(item);
   await api('save',{scope:'posts',payload:{items:safeItems(programPosts)}});
   renderProgramPosts();$('programPost').value='';
   const c=$('postCount');if(c)c.textContent=programPosts.length;
   alert('تم رفع الإثراء وحفظه سحابيًا.');
- }catch(e){programPosts.shift();alert('تعذر حفظ الإثراء سحابيًا: '+(e.message||'تحققي من الاتصال ثم حاولي مجددًا.'));}
+ }catch(e){if(item){const i=programPosts.indexOf(item);if(i>=0)programPosts.splice(i,1);}alert('تعذر حفظ الإثراء سحابيًا: '+(e.message||'تحققي من الاتصال ثم حاولي مجددًا.'));}
 };
 window.saveTeacherCorrection=async function(){const a=data[current]?.[activeAssignment];if(!a)return;const wasCorrected=!!a.corrected,wasSubmitted=!!a.submitted,wasLocked=!!a.studentAnswerLocked;const oldDrawing=a.teacherDrawing,oldFeedback=a.feedback;a.feedback=$('feedback')?.value||'';if(window._teacherCanvas)a.teacherDrawing=window._teacherCanvas.toDataURL('image/png');a.corrected=true;a.submitted=true;a.studentAnswerLocked=true;try{await saveStudent(current);alert(wasCorrected?'تم حفظ تعديلات التصحيح سحابيًا وتحديث النسخة في أعمال الطالبة.':'تم حفظ التصحيح والتعزيز سحابيًا، وأصبحت النسخة المصححة متاحة للطالبة.');showAssignments();}catch(e){a.corrected=wasCorrected;a.submitted=wasSubmitted;a.studentAnswerLocked=wasLocked;a.teacherDrawing=oldDrawing;a.feedback=oldFeedback;alert('لم يكتمل الحفظ السحابي، واحتفظنا بالتصحيح السابق كما هو: '+e.message);}};
 window.saveFeedback=async function(){const a=data[current]?.[activeAssignment];if(!a)return;a.feedback=$('feedback')?.value||'';try{await saveStudent(current);alert('تم حفظ الملاحظة سحابيًا.');}catch(e){alert('تعذر حفظ الملاحظة: '+e.message);}};
