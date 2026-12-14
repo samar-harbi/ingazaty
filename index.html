@@ -746,7 +746,7 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
  <div id="studentBanner"></div>
  
  <div class="student-page-top"><button type="button" onclick="studentLogout()" class="student-exit">خروج</button><div><h2 id="studentWelcome">ملف الطالبة</h2><p>مساحتك التعليمية لمتابعة الواجبات والإثراءات.</p></div></div>
- <section class="student-section" id="studentMediaSection"><div class="student-section-head"><span>📸</span><div><h3>وسائطي ومشاركتي</h3><p>أرسلي صورك أو مقاطع الفيديو إلى معلمتك</p></div></div><div class="student-media-upload"><input id="studentMediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov,application/pdf" multiple><button type="button" class="btn rose" id="sendStudentMediaBtn">إرسال الوسائط للمعلمة</button><p id="studentMediaStatus" aria-live="polite">يمكنك إرفاق صور أو فيديو أو ملف PDF (حتى 50 ميجابايت للملف).</p></div><div id="studentMediaList" class="student-file-grid"></div></section>
+ <section class="student-section" id="studentMediaSection"><div class="student-section-head"><span>📸</span><div><h3>📸 أرفقي صورك وفيديوهاتك</h3><p>شاركي معلمتك صور أنشطتك ومقاطع الفيديو، وستُحفظ تلقائيًا في قسم «أعمالي» ضمن ملف إنجازاتك.</p></div></div><div class="student-media-upload"><input id="studentMediaFiles" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov,application/pdf" multiple><button type="button" class="btn rose" id="sendStudentMediaBtn">إرسال وحفظ في إنجازاتي</button><p id="studentMediaStatus" aria-live="polite">اختاري الصور أو الفيديو ثم أرسليها. ستجدينها بعد الإرسال في قسم «أعمالي».</p></div><div id="studentMediaList" class="student-file-grid"></div></section>
  <section class="student-section" id="studentAssignmentsSection"><div class="student-section-head"><span>📚</span><div><h3>واجباتي</h3><p>افتحي ورقة العمل وحلّي عليها مباشرة</p></div></div><div id="studentTasks" class="student-file-grid"></div></section>
  <section class="student-section" id="studentPostsView"><div class="student-section-head"><span>🌷</span><div><h3>إثراءاتي</h3><p>ملفات وصور ومواد إضافية من المعلمة</p></div></div><div id="studentPostsList" class="student-file-grid">لا توجد إثراءات حتى الآن.</div></section>
  <section class="student-section" id="studentMyWorks"><div class="student-section-head"><span>🗂️</span><div><h3>أعمالي</h3><p>نسخ أوراق العمل بعد تصحيح المعلمة وتعزيزها</p></div></div><div id="studentWorksList" class="student-file-grid"></div></section>
@@ -1407,6 +1407,11 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
 </script>
 <style id="student-media-sharing-styles">
 #studentMediaSection{margin:12px 0 20px}
+#studentMediaSection{border:2px solid #e8c4d4!important;background:linear-gradient(135deg,#fffafd,#f4fbf8)!important;box-shadow:0 8px 22px rgba(160,105,140,.09)!important}
+#studentMediaSection .student-section-head h3{color:#8d426c!important;font-size:clamp(19px,2.4vw,24px)!important}
+#studentMediaSection .student-section-head p{line-height:1.8!important}
+#studentMediaSection .student-media-upload{background:#fff!important;border:2px dashed #d79bb7!important}
+#studentMediaSection #sendStudentMediaBtn{font-weight:800;min-height:48px;white-space:normal}
 .student-media-upload{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px;border:1px dashed #d9a7b8;border-radius:16px;background:#fff8fb}
 .student-media-upload input{flex:1 1 220px;min-width:0}
 .student-media-upload p{width:100%;margin:0;color:#806b7c;font-size:13px}
@@ -1438,10 +1443,10 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
  if(send)send.addEventListener('click',async()=>{
   const input=document.getElementById('studentMediaFiles'),status=document.getElementById('studentMediaStatus');
   const files=input?.files;if(!files?.length){if(status)status.textContent='اختاري صورة أو فيديو أو وسيطًا أولاً.';return;}
-  send.disabled=true;send.textContent='جارٍ الإرسال...';if(status)status.textContent='جارٍ رفع الوسائط وحفظها للمعلمة...';
+  send.disabled=true;send.textContent='جارٍ الإرسال...';if(status)status.textContent='جارٍ رفع الوسائط وحفظها في ملف إنجازاتك...';
   try{const n=await window.uploadStudentMedia(files);input.value='';if(status)status.textContent='تم إرسال '+n+' ملف/ملفات وحفظها في ملف إنجازاتك بنجاح.';window.renderStudentMedia?.();window.renderStudentTasks?.();}
   catch(e){if(status)status.textContent='تعذر إرسال الوسائط: '+(e.message||'حاولي مرة أخرى.');}
-  finally{send.disabled=false;send.textContent='إرسال الوسائط للمعلمة';}
+  finally{send.disabled=false;send.textContent='إرسال وحفظ في إنجازاتي';}
  });
  window.renderStudentMedia?.();window.renderTeacherMediaInbox?.();
 })();
