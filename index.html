@@ -541,12 +541,25 @@ function initSheetCanvas(id,a,field){
  document.getElementById('teacherUndo').onclick=()=>{const d=undo.pop();if(!d)return;try{ctx.putImageData(d,0,0);}catch(err){console.warn('تعذر التراجع',err);}};
  window._teacherCanvas=c;
 }
-function saveTeacherCorrection(){
- const a=data[current][activeAssignment];a.feedback=document.getElementById('feedback').value;
- if(window._teacherCanvas)a.teacherDrawing=window._teacherCanvas.toDataURL('image/png');
- a.corrected=true;a.submitted=true;a.studentAnswerLocked=true;
- alert('تم التصحيح والحفظ. انتقلت النسخة فوراً إلى إنجاز الطالبة وأعمال الطالبة، وأصبحت إجابة الطالبة محمية.');
- showAssignments();
+async function saveTeacherCorrection(){
+ const a=data[current]?.[activeAssignment];if(!a){alert('تعذر تحديد ورقة العمل المراد حفظ تصحيحها.');return;}
+ const btn=document.querySelector('#profileContent button[onclick="saveTeacherCorrection()"]');
+ const feedback=document.getElementById('feedback');
+ const old={feedback:a.feedback,teacherDrawing:a.teacherDrawing,corrected:a.corrected,submitted:a.submitted,studentAnswerLocked:a.studentAnswerLocked};
+ if(btn){btn.disabled=true;btn.textContent='جارٍ حفظ التصحيح...';}
+ try{
+   a.feedback=feedback?.value||'';
+   if(window._teacherCanvas)a.teacherDrawing=window._teacherCanvas.toDataURL('image/png');
+   a.corrected=true;a.submitted=true;a.studentAnswerLocked=true;
+   if(typeof window.persistStudentWork!=='function')throw new Error('خدمة الحفظ غير جاهزة. حدّثي الصفحة ثم حاولي مجددًا.');
+   await window.persistStudentWork(current);
+   alert('تم حفظ التصحيح في قاعدة البيانات، وأصبحت النسخة المصححة متاحة للطالبة في أعمالي.');
+   showAssignments();
+ }catch(err){
+   Object.assign(a,old);
+   alert('لم يتم حفظ التصحيح أو إرساله للطالبة: '+(err?.message||'تحققي من الاتصال ثم حاولي مرة أخرى.'));
+   if(btn){btn.disabled=false;btn.textContent=old.corrected?'حفظ التعديلات على التصحيح':'حفظ التصحيح في إنجاز الطالبة وملفها';}
+ }
 }
 function addMark(mark){const a=data[current][activeAssignment];a.marks.push(mark);document.getElementById('marks').textContent='التعزيزات: '+a.marks.join(' · ');}
 function placeTeacherMark(symbol){addMark(symbol);window._teacherPendingMark=symbol;const c=window._teacherCanvas;if(c){c.style.cursor='crosshair';document.getElementById('marks').textContent='انقري على الورقة لوضع '+symbol+' ثم اسحبيه للمكان المطلوب.';}}
