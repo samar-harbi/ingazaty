@@ -410,6 +410,12 @@ header{background:transparent!important;background-image:none!important;padding:
  #programPosts .item img,#programPosts .item video{height:105px!important}
 }
 </style>
+<style id="teacher-sticker-resize-fix">
+.teacher-sticker-layer{overflow:visible!important}
+.teacher-sticker{z-index:26;box-shadow:0 1px 4px #0002}
+.teacher-sticker:active{cursor:grabbing}
+.teacher-sticker-layer .teacher-sticker span{z-index:40}
+</style>
 </head>
 <body>
 <header>
@@ -559,12 +565,25 @@ function openAssignment(i){
  <button class="btn rose" onclick="saveTeacherCorrection()">${a.corrected?"حفظ التعديلات على التصحيح":"حفظ التصحيح في إنجاز الطالبة وملفها"}</button> <button class="btn soft" onclick="showAssignments()">إنهاء المراجعة</button>`;
  initSheetCanvas('teacherSheetCanvas',a,'teacherDrawing');
 }
+function addTeacherSticker(stage,mark,x,y,size){
+ if(!stage)return;stage.style.position='relative';
+ let layer=stage.querySelector('.teacher-sticker-layer');
+ if(!layer){layer=document.createElement('div');layer.className='teacher-sticker-layer';Object.assign(layer.style,{position:'absolute',inset:'0',zIndex:'25',pointerEvents:'none'});stage.appendChild(layer);}
+ const node=document.createElement('div');node.className='teacher-sticker';node.textContent=mark;
+ Object.assign(node.style,{position:'absolute',left:x+'px',top:y+'px',fontSize:size+'px',lineHeight:'1.1',minWidth:'34px',minHeight:'34px',padding:'3px',display:'inline-flex',alignItems:'center',justifyContent:'center',background:'rgba(255,255,255,.72)',border:'1px dashed #b45a7c',borderRadius:'8px',touchAction:'none',userSelect:'none',cursor:'move',pointerEvents:'auto',boxSizing:'border-box'});
+ const knob=document.createElement('span');knob.textContent='';Object.assign(knob.style,{position:'absolute',right:'-9px',bottom:'-9px',width:'20px',height:'20px',borderRadius:'50%',background:'#b4233c',border:'2px solid white',cursor:'nwse-resize',touchAction:'none'});node.appendChild(knob);layer.appendChild(node);
+ let drag=null,resize=null;
+ node.addEventListener('pointerdown',e=>{if(e.target===knob){resize={x:e.clientX,y:e.clientY,size:parseFloat(node.style.fontSize)};}else{drag={x:e.clientX,y:e.clientY,left:parseFloat(node.style.left),top:parseFloat(node.style.top)};}e.preventDefault();e.stopPropagation();node.setPointerCapture(e.pointerId);});
+ node.addEventListener('pointermove',e=>{if(drag){node.style.left=Math.max(0,drag.left+e.clientX-drag.x)+'px';node.style.top=Math.max(0,drag.top+e.clientY-drag.y)+'px';}if(resize){const delta=Math.max(e.clientX-resize.x,e.clientY-resize.y);node.style.fontSize=Math.max(18,Math.min(160,resize.size+delta))+'px';}});
+ const stop=()=>{drag=null;resize=null;};node.addEventListener('pointerup',stop);node.addEventListener('pointercancel',stop);
+ node.dataset.mark=mark;return node;
+}
 function initSheetCanvas(id,a,field){
  const c=document.getElementById(id);if(!c)return;const ctx=c.getContext('2d');let mode='pen',down=false,last=null,undo=[];
  function size(){const box=c.parentElement.getBoundingClientRect();const w=Math.max(300,Math.min(850,box.width)),h=Math.max(260,Math.min(850,box.height||500));const dpr=1;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';
-   const layers=[a[field]].filter(Boolean);let n=0;function next(){if(n>=layers.length)return;const im=new Image();im.onload=()=>{ctx.drawImage(im,0,0,w,h);n++;next();};im.src=layers[n];}next();}
+   const layers=[a[field]].filter(Boolean);let n=0;function next(){if(n>=layers.length)return;const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{ctx.drawImage(im,0,0,w,h);}catch(err){console.warn('تعذر تحميل طبقة التصحيح السابقة على مساحة الرسم:',err);}n++;next();};im.onerror=()=>{console.warn('تعذر تحميل طبقة التصحيح السابقة.');n++;next();};im.src=layers[n];}next();}
  size();function point(e){const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
- c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);try{undo.push(ctx.getImageData(0,0,c.width,c.height));if(undo.length>3)undo.shift();}catch(err){}down=true;last=point(e);if(window._teacherPendingMark){const mark=window._teacherPendingMark;ctx.save();const size=Number(document.getElementById('markSize')?.value||36);ctx.font='bold '+size+'px Tajawal, sans-serif';ctx.fillStyle=document.getElementById('teacherColor').value;ctx.fillText(mark,last.x,last.y);ctx.restore();window._teacherPendingMark=null;window._teacherPendingText=false;down=false;return;}};
+ c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);try{undo.push(ctx.getImageData(0,0,c.width,c.height));if(undo.length>3)undo.shift();}catch(err){}down=true;last=point(e);if(window._teacherPendingMark){const mark=window._teacherPendingMark;addTeacherSticker(c.parentElement,mark,last.x,last.y,Number(document.getElementById('markSize')?.value||36));window._teacherPendingMark=null;window._teacherPendingText=false;down=false;return;}};
  c.onpointermove=e=>{if(!down)return;const p=point(e);ctx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';ctx.strokeStyle=document.getElementById('teacherColor').value;ctx.lineWidth=Number(document.getElementById('teacherSize').value)*(mode==='erase'?4:1);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;};
  c.onpointerup=c.onpointercancel=()=>{down=false;ctx.globalCompositeOperation='source-over';};
  document.getElementById('teacherPen').onclick=()=>mode='pen';document.getElementById('teacherEraser').onclick=()=>mode='erase';
@@ -579,7 +598,18 @@ async function saveTeacherCorrection(){
  if(btn){btn.disabled=true;btn.textContent='جارٍ حفظ التصحيح...';}
  try{
    a.feedback=feedback?.value||'';
-   if(window._teacherCanvas)a.teacherDrawing=window._teacherCanvas.toDataURL('image/png');
+   if(window._teacherCanvas){
+     const canvas=window._teacherCanvas,ctx=canvas.getContext('2d');
+     const layer=canvas.parentElement?.querySelector('.teacher-sticker-layer');
+     if(layer){
+       layer.querySelectorAll('.teacher-sticker').forEach(node=>{
+         const x=parseFloat(node.style.left)||0,y=parseFloat(node.style.top)||0,mark=node.dataset.mark||node.childNodes[0]?.textContent||'';
+         const size=parseFloat(node.style.fontSize)||36;
+         ctx.save();ctx.font='bold '+size+'px Tajawal, sans-serif';ctx.textBaseline='top';ctx.fillStyle='#263b59';ctx.fillText(mark,x+3,y+3);ctx.restore();
+       });
+     }
+     a.teacherDrawing=canvas.toDataURL('image/png');
+   }
    a.corrected=true;a.submitted=true;a.studentAnswerLocked=true;
    if(typeof window.persistStudentWork!=='function')throw new Error('خدمة الحفظ غير جاهزة. حدّثي الصفحة ثم حاولي مجددًا.');
    await window.persistStudentWork(current);
