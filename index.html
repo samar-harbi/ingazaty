@@ -1544,6 +1544,78 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
  else initCollapsibleStudentSections();
 })();
 </script>
+
+<style id="student-sections-square-grid">
+/* عرض أقسام الطالبة كبطاقات مربعة بدل الصفوف الطويلة */
+#studentView{font-size:0}
+#studentView>.student-page-top{font-size:16px}
+#studentView>.student-section:not(#studentWorkEditor){
+ display:inline-flex!important;
+ vertical-align:top;
+ box-sizing:border-box!important;
+ width:calc(33.333% - 14px)!important;
+ min-height:0!important;
+ aspect-ratio:1 / 1;
+ margin:8px 7px!important;
+ padding:16px!important;
+ flex-direction:column;
+ justify-content:center;
+ align-items:stretch;
+ overflow:hidden;
+ font-size:16px;
+}
+#studentView>.student-section:not(#studentWorkEditor).is-collapsed{
+ height:auto!important;
+}
+#studentView>.student-section:not(#studentWorkEditor)>.student-section-head{
+ width:100%;
+ min-height:0!important;
+ margin:0!important;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+ gap:12px!important;
+}
+#studentView>.student-section:not(#studentWorkEditor)>.student-section-head>span{
+ width:62px!important;height:62px!important;border-radius:20px!important;font-size:30px!important;
+}
+#studentView>.student-section:not(#studentWorkEditor)>.student-section-head h3{
+ font-size:clamp(16px,1.8vw,21px)!important;line-height:1.5!important;
+}
+#studentView>.student-section:not(#studentWorkEditor)>.student-section-head p{
+ font-size:12px!important;line-height:1.7!important;margin:4px 0 0!important;
+}
+#studentView>.student-section:not(#studentWorkEditor)>.student-section-head:after{
+ position:absolute;left:12px;top:10px;margin:0;font-size:20px!important;
+}
+#studentView>.student-section:not(#studentWorkEditor):not(.is-collapsed){
+ aspect-ratio:auto;
+ width:calc(100% - 14px)!important;
+ min-height:180px!important;
+}
+#studentView>.student-section:not(#studentWorkEditor):not(.is-collapsed)>.student-section-head{
+ flex-direction:row;justify-content:flex-start;text-align:right;
+}
+#studentView>.student-section:not(#studentWorkEditor):not(.is-collapsed)>.student-section-head:after{
+ position:static;margin-right:auto;
+}
+@media(max-width:760px){
+ #studentView>.student-section:not(#studentWorkEditor){
+  width:calc(50% - 12px)!important;
+  margin:6px!important;padding:11px!important;
+ }
+ #studentView>.student-section:not(#studentWorkEditor)>.student-section-head>span{
+  width:52px!important;height:52px!important;font-size:25px!important;
+ }
+ #studentView>.student-section:not(#studentWorkEditor)>.student-section-head h3{font-size:15px!important}
+ #studentView>.student-section:not(#studentWorkEditor)>.student-section-head p{font-size:10px!important}
+}
+@media(max-width:360px){
+ #studentView>.student-section:not(#studentWorkEditor){width:calc(50% - 10px)!important;margin:5px!important;padding:8px!important}
+}
+</style>
+
 </body></html>
 
 <style id="student-page-v37">
