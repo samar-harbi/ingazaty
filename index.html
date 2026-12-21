@@ -1624,6 +1624,34 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
 }
 </style>
 
+
+<style id="clear-test-content-style">
+#clearTestContentButton{display:none;position:fixed;left:18px;bottom:18px;z-index:99999;border:0;border-radius:14px;padding:12px 18px;background:#8c3f69;color:#fff;font:700 14px inherit;box-shadow:0 5px 18px #0002;cursor:pointer}
+#clearTestContentButton:hover{filter:brightness(.95)}
+</style>
+<button id="clearTestContentButton" type="button">مسح محتوى التجربة والملفات</button>
+<script id="clear-test-content-action">
+(function(){
+ const b=document.getElementById('clearTestContentButton');
+ const API='https://xzybdqefqnaxivelfnvb.supabase.co/functions/v1/ingazati-api';
+ const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXJib3NlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3NDk0ODMsImV4cCI6MjExMjMyNTQ4M30.NQOQZnrDfZAn_tCAplfNcyS4DQOs-93amY2ISJm6KYc';
+ function sync(){b.style.display=window.__ingazatiSessionRole==='teacher'?'block':'none';}
+ sync();setInterval(sync,1200);
+ b.addEventListener('click',async function(){
+  if(window.__ingazatiSessionRole!=='teacher'||!window.__ingazatiSessionToken){alert('سجلي الدخول بحساب المعلمة أولاً.');return;}
+  if(!confirm('سيتم حذف جميع الواجبات والأنشطة والإضافات والمنشورات التجريبية، وجميع الملفات المرفوعة المرتبطة بها. ستبقى أسماء الطالبات وحسابات الدخول والتصميم والإعدادات. هل تريدين المتابعة؟'))return;
+  b.disabled=true;b.textContent='جارٍ حذف محتوى التجربة...';
+  try{
+   const r=await fetch(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+window.__ingazatiSessionToken,'Content-Type':'application/json'},body:JSON.stringify({action:'clear_test_content'})});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok||!d.ok)throw new Error(d.message||d.error||'تعذر إكمال الحذف');
+   alert('تم حذف محتوى التجربة والملفات بنجاح. عدد الملفات المحذوفة: '+d.deleted_files);
+   location.reload();
+  }catch(e){alert('لم يكتمل الحذف: '+e.message);b.disabled=false;b.textContent='مسح محتوى التجربة والملفات';}
+ });
+})();
+</script>
+
 </body></html>
 
 <style id="student-page-v37">
