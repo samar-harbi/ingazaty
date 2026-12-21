@@ -1375,6 +1375,22 @@ window.uploadStudentMedia=async function(files){
  window.renderStudentMedia?.();return list.length;
 };
 window.uploadWork=async function(){const f=$('workFile')?.files?.[0];if(!f)return alert('اختاري صورة أو ملف PDF أولاً.');try{const u=await upload(f,(window._ingazatiStudentIds||{})[current]);data[current].push({name:f.name,type:f.type,file_path:u.path,url:u.url,created:new Date().toLocaleString('ar-SA'),feedback:'',marks:[],submitted:false,studentDrawing:'',teacherDrawing:'',corrected:false});await saveStudent(current);const c=$('workCount');if(c)c.textContent=Object.values(data).reduce((n,a)=>n+a.length,0);showAssignments();alert('تم رفع الواجب وحفظه سحابيًا في ملف الطالبة.');}catch(e){alert('لم يتم حفظ الواجب سحابيًا: '+e.message);}};
+window.addProgramPostLink=async function(){
+ const input=$('programPostLink'),titleInput=$('programPostTitle'),button=document.querySelector('button[onclick="addProgramPostLink()"]');
+ const raw=(input?.value||'').trim();if(!raw)return alert('الصقي رابط الإثراء أولاً.');
+ let parsed;try{parsed=new URL(raw);}catch(e){return alert('الرابط غير صحيح. تأكدي من نسخه كاملاً.');}
+ if(!['http:','https:'].includes(parsed.protocol))return alert('يُرجى إدخال رابط يبدأ بـ https:// أو http://');
+ const item={name:(titleInput?.value||'').trim()||'إثراء تعليمي',type:'link',url:parsed.href,created:new Date().toLocaleString('ar-SA')};
+ const old=programPosts.slice();if(button){button.disabled=true;button.textContent='جارٍ حفظ الرابط...';}
+ try{
+  programPosts.unshift(item);
+  const d=await api('save',{scope:'posts',payload:{items:safeItems(programPosts)}});
+  renderProgramPosts?.();if(input)input.value='';if(titleInput)titleInput.value='';
+  const count=$('postCount');if(count)count.textContent=programPosts.length;
+  alert('تم حفظ رابط الإثراء ونشره للطالبات.');
+ }catch(e){programPosts.splice(0,programPosts.length,...old);renderProgramPosts?.();alert('لم يتم حفظ رابط الإثراء: '+(e.message||'تحققي من الاتصال ثم حاولي مجددًا.'));}
+ finally{if(button){button.disabled=false;button.textContent='＋ إضافة النشاط التفاعلي';}}
+};
 window.addProgramPost=async function(){
  const raw=$('programPost')?.files?.[0];
  if(!raw)return alert('اختاري ملف الإثراء أولاً.');
