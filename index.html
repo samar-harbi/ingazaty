@@ -452,7 +452,7 @@ const names=['نورة محمد','جود أحمد','لين خالد','ريم ع�
 const data={}; names.forEach(n=>data[n]=[]);
 window.data=data;
 let current='',activeAssignment=null,activeUrl=null;
-const programPosts=[];
+const programPosts=[];window.programPosts=programPosts;
 const students=document.getElementById('students');
 names.forEach((n,i)=>{const b=document.createElement('button');b.className='student';b.innerHTML=`<div class="avatar">${['✿','✦','❀','✧'][i%4]}</div><b>${n}</b><small>ملف الطالبة ${i+1}</small><span class="pill">فتح الملف ←</span>`;b.onclick=()=>openProfile(n);students.appendChild(b)});
 function toggleNotifications(){const p=document.getElementById('notificationPanel');if(p)p.style.display=p.style.display==='none'?'block':'none';}
