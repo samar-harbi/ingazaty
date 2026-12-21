@@ -1880,8 +1880,48 @@ body.student-sheet-open{overflow:hidden!important}
  const write=a=>{noticeRevision++;localStorage.setItem(KEY,JSON.stringify(a.slice(0,100)));window.dispatchEvent(new Event('a40-notice-change'));};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let cloudSaveQueue=Promise.resolve(),cloudSavePending=0;
- async function cloudSave(items){const activeToken=window.__ingazatiSessionToken;if(!activeToken)return;const snapshot=items.slice(0,100),isStudent=role()==='student',studentId=window.__ingazatiSessionStudentId;cloudSavePending++;const task=cloudSaveQueue.then(async()=>{const currentToken=window.__ingazatiSessionToken;if(!currentToken)return;const payload=isStudent?{action:'save',scope:'notification_clears',student_id:studentId,payload:{clearedAt:Number(readCleared().student||Date.now())}}:{action:'save',scope:'notifications',payload:{items:snapshot,clearedAt:readCleared()}};if(isStudent&&!studentId)throw new Error('تعذر تحديد حساب الطالبة لحفظ حذف الإشعارات.');const r=await fetch(API,{method:'POST',headers:{apikey:APIKEY,Authorization:'Bearer '+currentToken,'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'تعذر مزامنة التنبيهات');}});cloudSaveQueue=task.catch(e=>{console.warn('Notification cloud save:',e.message);});try{await task;}finally{cloudSavePending=Math.max(0,cloudSavePending-1);}}
- async function cloudRefresh(){const token=window.__ingazatiSessionToken;if(!token)return;const revision=noticeRevision;try{await cloudSaveQueue;if(cloudSavePending||revision!==noticeRevision)return;const r=await fetch(API,{method:'POST',headers:{apikey:APIKEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'load'})});if(!r.ok||revision!==noticeRevision||cloudSavePending)return;const d=await r.json(),states=d.states||[],st=states.find(x=>x.scope==='notifications'),studentClear=states.find(x=>x.scope==='notification_clears'&&x.student_id===window.__ingazatiSessionStudentId);if(st&&Array.isArray(st.payload?.items)&&revision===noticeRevision&&!cloudSavePending){const localClear=readCleared(),remoteClear=st.payload?.clearedAt||{},mergedClear={...remoteClear};Object.keys(localClear).forEach(k=>mergedClear[k]=Math.max(Number(mergedClear[k]||0),Number(localClear[k]||0)));if(studentClear?.payload?.clearedAt)mergedClear.student=Math.max(Number(mergedClear.student||0),Number(studentClear.payload.clearedAt));localStorage.setItem(CLEAR_KEY,JSON.stringify(mergedClear));const visible=st.payload.items.filter(n=>Number(n.createdAt||0)>Number(mergedClear[n.target]||0));localStorage.setItem(KEY,JSON.stringify(visible.slice(0,100)));render();}}catch(e){}}
+ async function cloudSave(items){
+  const activeToken=window.__ingazatiSessionToken;if(!activeToken)throw new Error('انتهت جلسة الدخول؛ سجّلي الدخول مجددًا.');
+  const snapshot=items.slice(0,100),isStudent=role()==='student',studentId=window.__ingazatiSessionStudentId;
+  cloudSavePending++;
+  const task=cloudSaveQueue.then(async()=>{
+   const currentToken=window.__ingazatiSessionToken;if(!currentToken)throw new Error('انتهت جلسة الدخول.');
+   let payload;
+   if(isStudent){
+    if(!studentId)throw new Error('تعذر تحديد حساب الطالبة.');
+    const teacherItems=snapshot.filter(n=>n.target==='teacher');
+    payload=teacherItems.length
+     ?{action:'save',scope:'notifications',student_id:studentId,payload:{items:teacherItems}}
+     :{action:'save',scope:'notification_clears',student_id:studentId,payload:{clearedAt:Number(readCleared().student||Date.now())}};
+   }else payload={action:'save',scope:'notifications',payload:{items:snapshot,clearedAt:readCleared()}};
+   const r=await fetch(API,{method:'POST',headers:{apikey:APIKEY,Authorization:'Bearer '+currentToken,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok||d.ok===false)throw new Error(d.error||d.message||('HTTP '+r.status));
+  });
+  cloudSaveQueue=task.catch(e=>{console.warn('Notification cloud save:',e.message);});
+  try{await task;}finally{cloudSavePending=Math.max(0,cloudSavePending-1);}
+ }
+ async function cloudRefresh(){
+  const token=window.__ingazatiSessionToken;if(!token)return;const revision=noticeRevision;
+  try{
+   await cloudSaveQueue;if(cloudSavePending||revision!==noticeRevision)return;
+   const r=await fetch(API,{method:'POST',headers:{apikey:APIKEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'load'})});
+   if(!r.ok||revision!==noticeRevision||cloudSavePending)return;
+   const d=await r.json(),states=d.states||[],noticeStates=states.filter(x=>x.scope==='notifications'&&Array.isArray(x.payload?.items));
+   const studentClear=states.find(x=>x.scope==='notification_clears'&&x.student_id===window.__ingazatiSessionStudentId);
+   if(noticeStates.length&&revision===noticeRevision&&!cloudSavePending){
+    const localClear=readCleared(),remoteClear={};
+    noticeStates.forEach(st=>Object.entries(st.payload?.clearedAt||{}).forEach(([k,v])=>remoteClear[k]=Math.max(Number(remoteClear[k]||0),Number(v||0))));
+    const mergedClear={...remoteClear};Object.keys(localClear).forEach(k=>mergedClear[k]=Math.max(Number(mergedClear[k]||0),Number(localClear[k]||0)));
+    if(studentClear?.payload?.clearedAt)mergedClear.student=Math.max(Number(mergedClear.student||0),Number(studentClear.payload.clearedAt));
+    localStorage.setItem(CLEAR_KEY,JSON.stringify(mergedClear));
+    const mergedItems=noticeStates.flatMap(st=>st.payload.items||[]);
+    const unique=new Map();mergedItems.forEach(n=>{if(n?.id)unique.set(String(n.id),n);});
+    const visible=[...unique.values()].filter(n=>Number(n.createdAt||0)>Number(mergedClear[n.target]||0)).sort((a,b)=>Number(b.createdAt||0)-Number(a.createdAt||0));
+    localStorage.setItem(KEY,JSON.stringify(visible.slice(0,100)));render();
+   }
+  }catch(e){console.warn('تعذر تحديث الإشعارات:',e.message);}
+ }
  async function notify(target,message,detail={}){const a=read();const item={id:String(Date.now())+'-'+Math.random().toString(36).slice(2,8),target,message,detail,createdAt:Date.now(),at:new Date().toLocaleString('ar-SA')};a.unshift(item);write(a);try{await cloudSave(a);}catch(e){console.warn('Notification sync:',e.message);}return item;}
  function currentTeacherStudent(){return String(document.getElementById('studentName')?.textContent||'').replace(/^ملف الطالبة:\\s*/,'').trim();}
  function currentNotices(){return read().filter(x=>x.target===role());}
@@ -1931,12 +1971,14 @@ body.student-sheet-open{overflow:hidden!important}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudRefresh();});
  // أُلغي مراقب DOM العام لأنه كان يعيد بناء التنبيهات عند كل تغيير ويسبب تعليق الصفحة.
  ensureBell();cloudRefresh();
+ let noticeRefreshBusy=false;
+ window.setInterval(()=>{if(document.hidden||noticeRefreshBusy)return;noticeRefreshBusy=true;try{ensureBell();cloudRefresh();}finally{noticeRefreshBusy=false;}},20000);
  // Student submits a worksheet: send the teacher a direct link to that student's pending work.
  document.addEventListener('click',e=>{if(!e.target.closest('#saveStudentSheet'))return;const name=window.__ingazatiCloudName||'',title=document.querySelector('#studentWorkEditor h3')?.textContent||'ورقة عمل';setTimeout(()=>{const status=document.getElementById('studentSheetStatus');if(!status||!status.textContent.includes('بنجاح'))return;const arr=window.data?.[name]||[],index=arr.findIndex(x=>x.name===title&&x.submitted&&!x.corrected);notify('teacher','وصل حل الواجب من '+name+' — '+title,{student:name,index,kind:'assignment'});},500);},true);
  // Teacher sends a worksheet: notify the student and route to that worksheet.
  document.addEventListener('click',e=>{const b=e.target.closest('button[onclick*="addAssignment"],button[onclick*="uploadAssignment"]');if(!b)return;const name=currentTeacherStudent(),before=(window.data?.[name]||[]).length;setTimeout(()=>{const arr=window.data?.[name]||[];if(arr.length>before){const index=arr.length-1;notify('student','أرسلت المعلمة واجبًا جديدًا: '+(arr[index].name||'ورقة عمل'),{kind:'assignment',index});}},700);},true);
  // Teacher adds a program post: notify all students.
- document.addEventListener('click',e=>{if(!e.target.closest('button[onclick*="addProgramPost"]'))return;setTimeout(()=>notify('student','أضافت المعلمة إثراءً عامًا جديدًا لجميع الطالبات.',{kind:'general_enrichment'}),500);},true);
+ document.addEventListener('click',e=>{if(!e.target.closest('button[onclick*="addProgramPost"],button[onclick*="addProgramPostLink"]'))return;setTimeout(()=>notify('student','أضافت المعلمة إثراءً عامًا جديدًا لجميع الطالبات.',{kind:'general_enrichment'}),500);},true);
  // Teacher adds a student-specific treasure.
  const oldAddTreasure=window.addTreasureForCurrentStudent;
  if(typeof oldAddTreasure==='function')window.addTreasureForCurrentStudent=async function(){const student=currentTeacherStudent(),before=(window.ingazatiStudentTreasures?.[student]||[]).length;const result=await oldAddTreasure.apply(this,arguments);const items=window.ingazatiStudentTreasures?.[student]||[];if(items.length>before)await notify('student','أضافت المعلمة موردًا جديدًا إلى كنزك التعليمي: '+(items[0].name||'مورد تعليمي'),{kind:'treasure'});return result;};
