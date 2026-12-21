@@ -1531,8 +1531,16 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
    head.setAttribute('aria-expanded','false');
    section.classList.add('is-collapsed');
    const toggle=function(){
-    const collapsed=section.classList.toggle('is-collapsed');
-    head.setAttribute('aria-expanded',String(!collapsed));
+    const wasCollapsed=section.classList.contains('is-collapsed');
+    document.querySelectorAll('#studentView>.student-section:not(#studentWorkEditor)').forEach(function(other){
+     other.classList.add('is-collapsed');
+     const otherHead=other.querySelector('.student-section-head');
+     if(otherHead)otherHead.setAttribute('aria-expanded','false');
+    });
+    if(wasCollapsed){
+     section.classList.remove('is-collapsed');
+     head.setAttribute('aria-expanded','true');
+    }
    };
    head.addEventListener('click',toggle);
    head.addEventListener('keydown',function(e){
@@ -1827,3 +1835,19 @@ body>header .hero-illustration .ingazati-notice-wrap{display:flex;width:max-cont
   }
 })();
 </script>
+
+<style id="student-section-individual-backgrounds">
+/* خلفية مميزة وهادئة لكل قسم من أقسام الطالبة */
+#studentView>#studentMediaSection{background:linear-gradient(145deg,#fff8fb 0%,#fceaf2 100%)!important;border-color:#efcbdc!important}
+#studentView>#studentMediaSection .student-section-head>span{background:#f7dce9!important}
+#studentView>#studentAssignmentsSection{background:linear-gradient(145deg,#f8fbff 0%,#e8f1fc 100%)!important;border-color:#cbdcf1!important}
+#studentView>#studentAssignmentsSection .student-section-head>span{background:#dceafa!important}
+#studentView>#studentPostsView{background:linear-gradient(145deg,#fffaf2 0%,#f8edda 100%)!important;border-color:#ead8b6!important}
+#studentView>#studentPostsView .student-section-head>span{background:#f4e2bd!important}
+#studentView>#studentGeneralEnrichment{background:linear-gradient(145deg,#f5fcf8 0%,#e4f4eb 100%)!important;border-color:#c8e5d4!important}
+#studentView>#studentGeneralEnrichment .student-section-head>span{background:#d8eee1!important}
+#studentView>#studentMyWorks{background:linear-gradient(145deg,#faf8ff 0%,#eee9fa 100%)!important;border-color:#d9cfee!important}
+#studentView>#studentMyWorks .student-section-head>span{background:#e4dcf5!important}
+#studentView>.student-section.is-collapsed{transition:background .2s ease,border-color .2s ease}
+#studentView>.student-section:not(.is-collapsed){box-shadow:0 10px 28px rgba(68,48,78,.10)!important}
+</style>
