@@ -934,7 +934,7 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
    document.getElementById('studentZoomReset').onclick=()=>{sheetZoom=1;applySheetZoom();};
    applySheetZoom();
    if(readOnly){
-     document.querySelectorAll('#studentWorkEditor button, #studentWorkEditor input, #studentWorkEditor textarea').forEach(el=>{if(el.id!=='backStudentSections')el.disabled=true;});
+     document.querySelectorAll('#studentWorkEditor button, #studentWorkEditor input, #studentWorkEditor textarea').forEach(el=>{if(!['backStudentSections','studentZoomIn','studentZoomOut','studentZoomReset'].includes(el.id))el.disabled=true;});
      const previewCanvas=document.getElementById('studentSheetCanvas');if(previewCanvas){previewCanvas.style.pointerEvents='none';previewCanvas.setAttribute('aria-label','نسخة مصححة للعرض فقط');}
      const previewFrame=document.querySelector('#studentWorkEditor iframe');if(previewFrame){previewFrame.style.pointerEvents='none';}
    }
