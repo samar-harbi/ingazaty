@@ -980,13 +980,25 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
        }
        window._studentCollectTextBoxes=()=>Array.from(stage.querySelectorAll('.student-answer-textbox')).map(box=>{const ed=box.querySelector('.student-answer-editor');const r=stage.getBoundingClientRect(),b=box.getBoundingClientRect();return{text:ed?.textContent||'',x:Math.round(b.left-r.left),y:Math.round(b.top-r.top),w:box.offsetWidth,h:box.offsetHeight,color:getComputedStyle(ed||box).color,size:parseFloat(getComputedStyle(ed||box).fontSize)||22};}).filter(x=>x.text.trim());
      }
-     document.getElementById('saveStudentSheet').onclick=()=>{
+     document.getElementById('saveStudentSheet').onclick=async()=>{
+       const btn=document.getElementById('saveStudentSheet'),status=document.getElementById('studentSheetStatus');
        const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
        let hasInk=false;for(let k=3;k<pixels.length;k+=4){if(pixels[k]>0){hasInk=true;break;}}
-       if(!hasInk){document.getElementById('studentSheetStatus').textContent='لم يتم الإرسال: اكتبي إجابتك على الورقة أولاً، ثم اضغطي حفظ وإرسال.';return;}
-       a.studentDrawing=canvas.toDataURL('image/png');a.studentTextBoxes=window._studentCollectTextBoxes?window._studentCollectTextBoxes():[];a.submitted=true;
-       document.getElementById('studentSheetStatus').textContent='تم إرسال ورقة العمل إلى المعلمة بنجاح.';
-       renderStudentTasks();panel.style.display='none';['studentAssignmentsSection','studentPostsView','studentMyWorks'].forEach(id=>document.getElementById(id).style.display='');
+       const textBoxes=window._studentCollectTextBoxes?window._studentCollectTextBoxes():[];
+       if(!hasInk&&!textBoxes.length){status.textContent='اكتبي إجابتك بالقلم أو أضيفي إجابة نصية أولاً.';return;}
+       const oldDrawing=a.studentDrawing,oldBoxes=a.studentTextBoxes,oldSubmitted=a.submitted;
+       btn.disabled=true;btn.textContent='جارٍ حفظ الإجابة...';status.textContent='جارٍ حفظ ورقتك وإرسالها إلى المعلمة، لا تغلقي الصفحة.';
+       try{
+         if(hasInk)a.studentDrawing=canvas.toDataURL('image/png');
+         a.studentTextBoxes=textBoxes;a.submitted=true;
+         if(typeof window.persistStudentWork!=='function')throw new Error('خدمة الحفظ غير جاهزة. حدّثي الصفحة وحاولي مجددًا.');
+         await window.persistStudentWork(activeStudent);
+         status.textContent='تم حفظ ورقتك وإرسالها للمعلمة بنجاح.';
+         renderStudentTasks();panel.style.display='none';['studentAssignmentsSection','studentPostsView','studentMyWorks','studentGeneralEnrichment','studentMediaSection'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='';});
+       }catch(err){
+         a.studentDrawing=oldDrawing;a.studentTextBoxes=oldBoxes;a.submitted=oldSubmitted;
+         status.textContent='تعذر حفظ الورقة وإرسالها: '+(err?.message||'تحققي من الاتصال ثم حاولي مرة أخرى.');
+       }finally{btn.disabled=false;btn.textContent='حفظ وإرسال للمعلمة';}
      };
    }
  }
@@ -1293,6 +1305,7 @@ async function api(action,body={},file){const h={'apikey':KEY};if(token)h.Author
 function safeItems(a){return (a||[]).map(x=>{const y={...x};delete y.file;delete y.url;return y;});}
 function dataUrlFile(dataUrl,name){const m=String(dataUrl).match(/^data:([^;,]+)?(;base64)?,(.*)$/);if(!m)throw new Error('تعذر تجهيز صورة ورقة العمل.');const mime=m[1]||'image/png';const raw=m[2]?atob(m[3]):decodeURIComponent(m[3]);const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new File([bytes],name,{type:mime});}
 async function saveStudent(n){const sid=(window._ingazatiStudentIds||{})[n]||(role==='student'?studentId:null);if(!sid)throw new Error('لم يتم تحديد ملف الطالبة في قاعدة البيانات.');const items=[];for(let i=0;i<(data[n]||[]).length;i++){const a=data[n][i],copy={...a};for(const field of ['studentDrawing','teacherDrawing']){const pathField=field+'Path';if(typeof a[field]==='string'&&a[field].startsWith('data:')){const u=await upload(dataUrlFile(a[field],field+'-'+Date.now()+'.png'),sid);a[pathField]=u.path;a[field]=u.url;copy[pathField]=u.path;}delete copy[field];}delete copy.file;delete copy.url;items.push(copy);}const media=(window.ingazatiStudentMedia&&window.ingazatiStudentMedia[n]||[]).map(x=>{const y={...x};delete y.url;return y;});const treasures=(window.ingazatiStudentTreasures&&window.ingazatiStudentTreasures[n]||[]).map(x=>{const y={...x};if(y.file_path)delete y.url;delete y.file;return y;});return api('save',{scope:'student_data',student_id:sid,payload:{assignments:items,media,treasures}});}
+window.persistStudentWork=async function(n){return saveStudent(n);};
 async function upload(f,sid){const d=await api('upload',{student_id:sid||''},f);return {path:d.path,url:d.signedUrl};}
 window.uploadTreasureAsset=async function(file,n){const sid=(window._ingazatiStudentIds||{})[n];if(!sid)throw new Error('لم يتم ربط ملف الطالبة بقاعدة البيانات.');return upload(file,sid);};
 window.persistStudentTreasures=async function(n){return saveStudent(n);};
