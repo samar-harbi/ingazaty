@@ -921,11 +921,18 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
    const typ=a.type||(a.file&&a.file.type)||'';
    const paper=typ.startsWith('image/')?'<div class="worksheet-stage"><img src="'+a.url+'" alt="الورقة الأصلية"><canvas id="studentSheetCanvas"></canvas></div>':
       (typ==='application/pdf'||/\.pdf$/i.test(a.name))?'<iframe src="'+a.url+'" style="width:100%;height:620px;border:0"></iframe><div class="worksheet-stage blank-stage"><canvas id="studentSheetCanvas"></canvas></div>':'<a href="'+a.url+'" target="_blank">فتح الورقة الأصلية</a>';
-   panel.innerHTML='<button type="button" class="btn soft" id="backStudentSections">← العودة إلى أقسامي</button><h3>'+safeText(a.name)+'</h3><p>'+(readOnly?'هذه نسخة مصححة للعرض فقط، ولا يمكن تعديلها.':'استخدمي القلم والألوان والممحاة للحل على الورقة.')+'</p>'+paper+
+   panel.innerHTML='<div class="student-sheet-topbar"><button type="button" class="btn soft" id="backStudentSections">← العودة إلى أقسامي</button><strong>'+safeText(a.name)+'</strong><div class="student-sheet-zoom"><button type="button" id="studentZoomOut" aria-label="تصغير الصفحة">−</button><span id="studentZoomLabel">100%</span><button type="button" id="studentZoomIn" aria-label="تكبير الصفحة">＋</button><button type="button" id="studentZoomReset">ملاءمة</button></div></div><p>'+(readOnly?'هذه نسخة مصححة للعرض فقط، ولا يمكن تعديلها.':'استخدمي القلم والألوان والممحاة للحل على الورقة.')+'</p>'+paper+
    (readOnly?'<div class="view-only-note" style="margin:12px 0;padding:10px 14px;border-radius:12px;background:#f4f7f2;color:#526b54">🔒 النسخة النهائية بعد تصحيح المعلمة — عرض فقط</div>':
    '<div class="toolbar"><button type="button" id="studentPen">✏️ قلم</button><button type="button" id="studentEraser" title="الممحاة" aria-label="الممحاة">🧽</button><button type="button" id="studentUndo">تراجع</button><button type="button" id="studentAddText">＋ مربع عبارة</button><label>لون القلم <input id="studentColor" type="color" value="#315cba"></label><label>حجم القلم <input id="studentSize" type="range" min="2" max="22" value="5"></label></div>'+
    '<button type="button" class="btn rose" id="saveStudentSheet">حفظ وإرسال للمعلمة</button><p id="studentSheetStatus" aria-live="polite"></p>');
-   document.getElementById('backStudentSections').onclick=()=>{panel.style.display='none';['studentAssignmentsSection','studentPostsView','studentMyWorks'].forEach(id=>document.getElementById(id).style.display='');};
+   document.getElementById('backStudentSections').onclick=()=>{panel.style.display='none';panel.classList.remove('student-sheet-fullscreen');document.body.classList.remove('student-sheet-open');['studentAssignmentsSection','studentPostsView','studentMyWorks','studentGeneralEnrichment','studentMediaSection'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='';});};
+   panel.classList.add('student-sheet-fullscreen');document.body.classList.add('student-sheet-open');
+   let sheetZoom=1;const zoomLabel=document.getElementById('studentZoomLabel');
+   const applySheetZoom=()=>{const stage=panel.querySelector('.worksheet-stage');const frame=panel.querySelector('iframe');if(stage)stage.style.zoom=String(sheetZoom);if(frame)frame.style.zoom=String(sheetZoom);if(zoomLabel)zoomLabel.textContent=Math.round(sheetZoom*100)+'%';};
+   document.getElementById('studentZoomIn').onclick=()=>{sheetZoom=Math.min(2.5,Math.round((sheetZoom+.1)*10)/10);applySheetZoom();};
+   document.getElementById('studentZoomOut').onclick=()=>{sheetZoom=Math.max(.5,Math.round((sheetZoom-.1)*10)/10);applySheetZoom();};
+   document.getElementById('studentZoomReset').onclick=()=>{sheetZoom=1;applySheetZoom();};
+   applySheetZoom();
    if(readOnly){
      document.querySelectorAll('#studentWorkEditor button, #studentWorkEditor input, #studentWorkEditor textarea').forEach(el=>{if(el.id!=='backStudentSections')el.disabled=true;});
      const previewCanvas=document.getElementById('studentSheetCanvas');if(previewCanvas){previewCanvas.style.pointerEvents='none';previewCanvas.setAttribute('aria-label','نسخة مصححة للعرض فقط');}
@@ -935,7 +942,7 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
    if(canvas){
      const ctx=canvas.getContext('2d');let mode='pen',down=false,last=null,undo=[];
      function resize(){const w=Math.max(300,canvas.parentElement.clientWidth),h=Math.max(280,canvas.parentElement.clientHeight||520);const dpr=1;canvas.width=Math.min(850,Math.round(w*dpr));canvas.height=Math.min(850,Math.round(h*dpr));canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';const layers=readOnly?[a.studentDrawing,a.teacherDrawing].filter(Boolean):[a.studentDrawing].filter(Boolean);let layerIndex=0;function drawLayer(){if(layerIndex>=layers.length)return;const im=new Image();im.onload=()=>{ctx.drawImage(im,0,0,w,h);layerIndex++;drawLayer();};im.src=layers[layerIndex];}drawLayer();}
-     resize();function pt(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+     resize();function pt(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/sheetZoom,y:(e.clientY-r.top)/sheetZoom};}
      canvas.onpointerdown=e=>{if(readOnly)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);if(undo.length<3)undo.push(ctx.getImageData(0,0,canvas.width,canvas.height));down=true;last=pt(e);};
      canvas.onpointermove=e=>{if(!down)return;const p=pt(e);ctx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';ctx.strokeStyle=document.getElementById('studentColor').value;ctx.lineWidth=Number(document.getElementById('studentSize').value)*(mode==='erase'?4:1);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;};
      canvas.onpointerup=canvas.onpointercancel=()=>{down=false;ctx.globalCompositeOperation='source-over';};
@@ -1662,6 +1669,24 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
 #accessGate .gate-card button:disabled{opacity:.68;cursor:wait;transform:none}
 #accessGate .gate-card button:focus-visible,#accessGate .gate-card input:focus-visible{outline:3px solid #d99abb;outline-offset:2px}
 #gateError{min-height:22px}
+</style>
+
+<style id="student-worksheet-fullscreen-editor">
+#studentWorkEditor.student-sheet-fullscreen{position:fixed!important;inset:0!important;z-index:1000000!important;display:block!important;overflow:auto!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:12px clamp(10px,2vw,28px) 28px!important;border:0!important;border-radius:0!important;background:#f4f6f8!important;box-sizing:border-box!important}
+body.student-sheet-open{overflow:hidden!important}
+.student-sheet-topbar{position:sticky;top:-12px;z-index:1000;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0 12px;background:#f4f6f8;border-bottom:1px solid #dce3e9;margin-bottom:12px}
+.student-sheet-topbar>strong{flex:1;min-width:140px;font-size:17px;color:#304b68}
+.student-sheet-zoom{display:flex;align-items:center;gap:7px;margin-inline-start:auto}
+.student-sheet-zoom button{min-width:38px;min-height:38px;border:1px solid #d5dfe7;border-radius:10px;background:#fff;color:#304b68;font:inherit;font-weight:800;cursor:pointer;padding:6px 10px}
+.student-sheet-zoom span{min-width:48px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+#studentWorkEditor.student-sheet-fullscreen .worksheet-stage{width:min(100%,1100px);margin:12px auto 22px;transform:none;transform-origin:top center;overflow:visible!important;touch-action:pan-x pan-y}
+#studentWorkEditor.student-sheet-fullscreen .worksheet-stage img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+#studentWorkEditor.student-sheet-fullscreen .worksheet-stage canvas{position:absolute;inset:0;max-width:none!important;touch-action:none}
+#studentWorkEditor.student-sheet-fullscreen iframe{display:block;width:min(100%,1100px)!important;height:75vh!important;margin:12px auto;border:1px solid #d7dfe7!important;background:white}
+#studentWorkEditor.student-sheet-fullscreen .toolbar{position:sticky;bottom:0;z-index:900;display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#fff;border:1px solid #e0e6eb;border-radius:14px;box-shadow:0 -5px 20px #26384d12}
+#studentWorkEditor.student-sheet-fullscreen #saveStudentSheet{position:sticky;bottom:0;z-index:901;margin:10px 0}
+#studentWorkEditor.student-sheet-fullscreen .worksheet-stage.blank-stage{min-height:540px}
+@media(max-width:600px){.student-sheet-topbar{gap:7px}.student-sheet-topbar>strong{order:3;flex-basis:100%}.student-sheet-zoom{gap:4px}.student-sheet-zoom button{min-width:34px;min-height:36px;padding:5px 8px}#studentWorkEditor.student-sheet-fullscreen{padding:8px 8px 20px!important}#studentWorkEditor.student-sheet-fullscreen .toolbar{gap:5px}}
 </style>
 </body></html>
 
