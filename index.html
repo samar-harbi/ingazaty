@@ -984,6 +984,7 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
  }
  function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function renderStudentPosts(){
+   const section=document.getElementById('studentPostsView');if(section){section.hidden=false;section.style.display='';}
    const box=document.getElementById('studentPostsList');if(!box)return;
    const items=(window.ingazatiStudentTreasures&&window.ingazatiStudentTreasures[activeStudent])||[];
    if(!items.length){box.innerHTML='<div class="student-empty">🌷 سيظهر هنا الكنز التعليمي الذي أعدّته معلمتك لكِ.</div>';return;}
@@ -1617,7 +1618,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
   if(!host)return;
   const id='ingazatiNoticeBellWrap';
   let wrap=document.getElementById(id);
-  if(!wrap){wrap=document.createElement('div');wrap.id=id;wrap.className='ingazati-notice-wrap';wrap.innerHTML='<button type="button" class="btn soft ingazati-notice-bell" aria-label="التنبيهات">🔔 <span class="ingazati-notice-count">0</span></button><div class="ingazati-notice-panel" hidden><b>التنبيهات</b><div class="ingazati-notice-list"></div></div>';wrap.querySelector('button').addEventListener('click',()=>{const p=wrap.querySelector('.ingazati-notice-panel');p.hidden=!p.hidden;render();});}
+  if(!wrap){wrap=document.createElement('div');wrap.id=id;wrap.className='ingazati-notice-wrap';wrap.innerHTML='<button type="button" class="btn soft ingazati-notice-bell" aria-label="التنبيهات">🔔 <span class="ingazati-notice-count">0</span></button><div class="ingazati-notice-panel" hidden><b>التنبيهات</b><div class="ingazati-notice-list"></div></div>';wrap.querySelector('button').addEventListener('click',()=>{const p=wrap.querySelector('.ingazati-notice-panel');const opening=p.hidden;if(opening)removeRoleNotices();p.hidden=!p.hidden;render();});}
   if(r==='teacher'){if(wrap.parentElement!==host||picture?.nextElementSibling!==wrap)picture?.insertAdjacentElement('afterend',wrap);}
   else{if(wrap.parentElement!==host||studentTitle?.querySelector('h2')?.nextElementSibling!==wrap)studentTitle?.querySelector('h2')?.insertAdjacentElement('afterend',wrap);}
   render();
