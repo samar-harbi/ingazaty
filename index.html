@@ -1688,6 +1688,13 @@ body.student-sheet-open{overflow:hidden!important}
 #studentWorkEditor.student-sheet-fullscreen .worksheet-stage.blank-stage{min-height:540px}
 @media(max-width:600px){.student-sheet-topbar{gap:7px}.student-sheet-topbar>strong{order:3;flex-basis:100%}.student-sheet-zoom{gap:4px}.student-sheet-zoom button{min-width:34px;min-height:36px;padding:5px 8px}#studentWorkEditor.student-sheet-fullscreen{padding:8px 8px 20px!important}#studentWorkEditor.student-sheet-fullscreen .toolbar{gap:5px}}
 </style>
+
+<style id="teacher-bell-next-to-welcome">
+#home .head>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#home .head>div>h2{margin:0}
+#home .head .ingazati-notice-wrap{margin:0;vertical-align:middle}
+@media(max-width:600px){#home .head>div{gap:8px}#home .head .ingazati-notice-bell{min-width:42px;min-height:40px}}
+</style>
 </body></html>
 
 <style id="student-page-v37">
@@ -1768,14 +1775,15 @@ body.student-sheet-open{overflow:hidden!important}
   const r=role();if(!r)return;
   const header=document.querySelector('body > header');
   const picture=header?.querySelector('.hero-illustration img');
+  const teacherWelcome=document.querySelector('#home .head > div');
   const studentTop=document.querySelector('.student-page-top');
   const studentTitle=studentTop?.querySelector('div');
-  const host=r==='student'?studentTitle:picture?.parentElement;
+  const host=r==='student'?studentTitle:teacherWelcome;
   if(!host)return;
   const id='ingazatiNoticeBellWrap';
   let wrap=document.getElementById(id);
   if(!wrap){wrap=document.createElement('div');wrap.id=id;wrap.className='ingazati-notice-wrap';wrap.innerHTML='<button type="button" class="btn soft ingazati-notice-bell" aria-label="التنبيهات">🔔 <span class="ingazati-notice-count">0</span></button><div class="ingazati-notice-panel" hidden><b>التنبيهات</b><div class="ingazati-notice-list"></div></div>';wrap.querySelector('button').addEventListener('click',async()=>{const p=wrap.querySelector('.ingazati-notice-panel');const opening=p.hidden;if(opening){p.hidden=false;await removeRoleNotices();}else p.hidden=true;render();});}
-  if(r==='teacher'){if(wrap.parentElement!==host||picture?.nextElementSibling!==wrap)picture?.insertAdjacentElement('afterend',wrap);}
+  if(r==='teacher'){const heading=host?.querySelector('h2');if(heading&&wrap.previousElementSibling!==heading)heading.insertAdjacentElement('afterend',wrap);}
   else{if(wrap.parentElement!==host||studentTitle?.querySelector('h2')?.nextElementSibling!==wrap)studentTitle?.querySelector('h2')?.insertAdjacentElement('afterend',wrap);}
   render();
  }
