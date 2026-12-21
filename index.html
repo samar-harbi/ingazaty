@@ -1702,3 +1702,55 @@ body>header .hero-illustration .ingazati-notice-wrap{display:flex;width:max-cont
 .ingazati-notice-item small{display:block;margin-top:4px;color:#8b7a88;font-size:11px}
 #studentView .student-page-top .ingazati-notice-wrap{margin-right:auto;margin-left:0}
 </style>
+
+
+<!-- إصلاح تفاعل خانة رمز دخول المعلمة -->
+<style id="teacher-login-input-fix">
+  #accessGate .gate-card,
+  #teacherPasswordBox {
+    position: relative !important;
+    z-index: 100001 !important;
+    pointer-events: auto !important;
+  }
+  #teacherPasswordBox input#teacherPassword {
+    position: relative !important;
+    z-index: 100002 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    touch-action: manipulation !important;
+    cursor: text !important;
+  }
+  #teacherEnter, #teacherConfirm {
+    position: relative !important;
+    z-index: 100002 !important;
+    pointer-events: auto !important;
+  }
+</style>
+<script id="teacher-login-input-fix-script">
+(function () {
+  function wireTeacherInput() {
+    const enter = document.getElementById('teacherEnter');
+    const box = document.getElementById('teacherPasswordBox');
+    const input = document.getElementById('teacherPassword');
+    if (!enter || !box || !input || enter.dataset.inputFixWired) return;
+    enter.dataset.inputFixWired = '1';
+    enter.addEventListener('click', function () {
+      box.style.setProperty('display', 'block', 'important');
+      requestAnimationFrame(function () {
+        input.disabled = false;
+        input.readOnly = false;
+        input.focus({ preventScroll: true });
+      });
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wireTeacherInput, { once: true });
+  } else {
+    wireTeacherInput();
+  }
+})();
+</script>
