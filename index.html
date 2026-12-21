@@ -1025,23 +1025,34 @@ main{margin:8px auto 0!important;padding:0 18px 14px!important}
      }
      document.getElementById('saveStudentSheet').onclick=async()=>{
        const btn=document.getElementById('saveStudentSheet'),status=document.getElementById('studentSheetStatus');
-       const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-       let hasInk=false;for(let k=3;k<pixels.length;k+=4){if(pixels[k]>0){hasInk=true;break;}}
+       if(btn.disabled)return;
+       const student=String(activeStudent||accountName||'').trim();
+       const target=(window.data&&window.data[student])||[];
+       const liveIndex=target.indexOf(a);
+       if(!student||liveIndex<0){status.textContent='تعذر تحديد ملف الطالبة والواجب. أغلقي الورقة وافتحيها من جديد.';return;}
+       const sid=(window._ingazatiStudentIds||{})[student]||(role==='student'?studentId:'');
+       if(!sid){status.textContent='انتهت جلسة الربط بملف الطالبة. سجّلي الخروج ثم الدخول مجددًا وحاولي الإرسال.';return;}
+       let hasInk=false;
+       try{const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;for(let k=3;k<pixels.length;k+=4){if(pixels[k]>0){hasInk=true;break;}}}
+       catch(err){status.textContent='تعذر قراءة الكتابة من الورقة: '+(err.message||'');return;}
        const textBoxes=window._studentCollectTextBoxes?window._studentCollectTextBoxes():[];
-       if(!hasInk&&!textBoxes.length){status.textContent='اكتبي إجابتك بالقلم أو أضيفي إجابة نصية أولاً.';return;}
+       if(!hasInk&&!textBoxes.length){status.textContent='لم نعثر على إجابة في الورقة. اكتبي بالقلم أو أضيفي إجابة نصية ثم أعيدي الإرسال.';return;}
        const oldDrawing=a.studentDrawing,oldBoxes=a.studentTextBoxes,oldSubmitted=a.submitted;
-       btn.disabled=true;btn.textContent='جارٍ حفظ الإجابة...';status.textContent='جارٍ حفظ ورقتك وإرسالها إلى المعلمة، لا تغلقي الصفحة.';
+       btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent='جارٍ حفظ الإجابة وإرسالها...';status.textContent='جارٍ رفع الإجابة وحفظها في قاعدة البيانات. لا تغلقي الصفحة.';
        try{
          if(hasInk)a.studentDrawing=canvas.toDataURL('image/png');
          a.studentTextBoxes=textBoxes;a.submitted=true;
-         if(typeof window.persistStudentWork!=='function')throw new Error('خدمة الحفظ غير جاهزة. حدّثي الصفحة وحاولي مجددًا.');
-         await window.persistStudentWork(activeStudent);
-         status.textContent='تم حفظ ورقتك وإرسالها للمعلمة بنجاح.';
-         renderStudentTasks();panel.style.display='none';['studentAssignmentsSection','studentPostsView','studentMyWorks','studentGeneralEnrichment','studentMediaSection'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='';});
+         if(typeof window.persistStudentWork!=='function')throw new Error('خدمة الحفظ غير متاحة. حدّثي الصفحة ثم حاولي مجددًا.');
+         const result=await window.persistStudentWork(student);
+         if(result?.error||result?.ok===false)throw new Error(result.message||result.error||'رفض الخادم حفظ الإجابة.');
+         status.textContent='تم حفظ إجابتك وإرسالها للمعلمة بنجاح.';
+         renderStudentTasks();panel.style.display='none';panel.classList.remove('student-sheet-fullscreen');document.body.classList.remove('student-sheet-open');
+         ['studentAssignmentsSection','studentPostsView','studentMyWorks','studentGeneralEnrichment','studentMediaSection'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='';});
        }catch(err){
          a.studentDrawing=oldDrawing;a.studentTextBoxes=oldBoxes;a.submitted=oldSubmitted;
-         status.textContent='تعذر حفظ الورقة وإرسالها: '+(err?.message||'تحققي من الاتصال ثم حاولي مرة أخرى.');
-       }finally{btn.disabled=false;btn.textContent='حفظ وإرسال للمعلمة';}
+         const message=String(err?.message||err||'خطأ غير معروف');
+         status.textContent='لم يتم الإرسال: '+message+'. بقيت إجابتك على الشاشة؛ أعيدي المحاولة بعد التحقق من الاتصال.';
+       }finally{btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent='حفظ وإرسال للمعلمة';}
      };
    }
  }
