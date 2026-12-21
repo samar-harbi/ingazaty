@@ -1857,6 +1857,27 @@ body.student-sheet-open{overflow:hidden!important}
 @media(max-width:760px){#studentView>.student-section:not(#studentWorkEditor){border-radius:21px!important}#studentView>.student-section:not(#studentWorkEditor)::before{width:112px!important;height:112px!important;font-size:80px!important;left:-10px!important;bottom:-16px!important}#studentView>.student-section:not(#studentWorkEditor)>.student-section-head>span{width:56px!important;height:56px!important;border-radius:18px!important}}
 </style>
 
+<style id="ingazaty-section-images-force-v2">
+/* Final override: keep section artwork visible above earlier mobile/card rules */
+#home .entry-card{position:relative!important;overflow:hidden!important;padding-left:158px!important;min-height:205px!important}
+#home .entry-card:before{content:""!important;display:block!important;position:absolute!important;left:14px!important;top:50%!important;transform:translateY(-50%)!important;width:132px!important;height:148px!important;border-radius:18px!important;background-image:var(--ingazaty-section-sprite)!important;background-size:300% 200%!important;background-repeat:no-repeat!important;opacity:1!important;visibility:visible!important;z-index:1!important}
+#home .files-card:before{background-position:0 0!important}
+#home .posts-card:before{background-position:0 100%!important}
+#studentView .student-section .student-section-head{display:flex!important;align-items:center!important;min-height:92px!important;gap:14px!important}
+#studentView .student-section .student-section-head>span{display:none!important}
+#studentView .student-section .student-section-head:before{content:""!important;display:block!important;position:static!important;flex:0 0 96px!important;width:96px!important;height:84px!important;min-width:96px!important;border-radius:15px!important;background-image:var(--ingazaty-section-sprite)!important;background-size:300% 200%!important;background-repeat:no-repeat!important;opacity:1!important;visibility:visible!important;box-shadow:0 5px 16px #72566a18!important;transform:none!important}
+#studentView #studentMediaSection .student-section-head:before{background-position:100% 100%!important}
+#studentView #studentAssignmentsSection .student-section-head:before{background-position:50% 0!important}
+#studentView #studentPostsView .student-section-head:before{background-position:100% 0!important}
+#studentView #studentGeneralEnrichment .student-section-head:before{background-position:0 100%!important}
+#studentView #studentMyWorks .student-section-head:before{background-position:50% 100%!important}
+@media(max-width:650px){
+ #home .entry-card{padding:15px 112px 15px 12px!important;min-height:150px!important}
+ #home .entry-card:before{left:9px!important;width:92px!important;height:110px!important}
+ #studentView .student-section .student-section-head{min-height:68px!important;gap:9px!important}
+ #studentView .student-section .student-section-head:before{flex-basis:70px!important;width:70px!important;min-width:70px!important;height:64px!important}
+}
+</style>
 </body></html>
 
 <style id="student-page-v37">
