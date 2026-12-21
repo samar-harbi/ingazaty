@@ -2210,3 +2210,61 @@ body>header .hero-illustration .ingazati-notice-wrap{display:flex;width:max-cont
  #home .entry-grid .entry-card small{font-size:12px!important}
 }
 </style>
+
+
+<style id="ingazaty-teacher-dashboard-artwork-v2">
+/* Rebuild teacher cards as a two-column layout so artwork never overlaps text */
+#home .entry-grid .entry-card{
+ display:grid!important;
+ grid-template-columns:150px minmax(0,1fr)!important;
+ grid-template-rows:auto auto auto!important;
+ align-items:center!important;
+ align-content:center!important;
+ column-gap:22px!important;
+ row-gap:7px!important;
+ direction:ltr!important;
+ text-align:right!important;
+ min-height:218px!important;
+ padding:24px 26px!important;
+}
+#home .entry-grid .entry-card:before{
+ position:static!important;
+ inset:auto!important;
+ transform:none!important;
+ grid-column:1!important;
+ grid-row:1 / span 3!important;
+ display:block!important;
+ width:150px!important;
+ height:150px!important;
+ min-width:0!important;
+ background-position:center!important;
+ background-size:contain!important;
+ background-repeat:no-repeat!important;
+ align-self:center!important;
+}
+#home .entry-grid .files-card:before{background-image:url("assets/teacher-student-files.svg")!important}
+#home .entry-grid .posts-card:before{background-image:url("assets/enrichment.svg")!important}
+#home .entry-grid .entry-card strong,
+#home .entry-grid .entry-card small,
+#home .entry-grid .entry-card .entry-link{
+ grid-column:2!important;
+ direction:rtl!important;
+ text-align:right!important;
+ min-width:0!important;
+}
+#home .entry-grid .entry-card strong{grid-row:1!important;margin:0 0 4px!important;line-height:1.35!important}
+#home .entry-grid .entry-card small{grid-row:2!important;line-height:1.8!important}
+#home .entry-grid .entry-card .entry-link{grid-row:3!important;margin-top:8px!important}
+@media(max-width:650px){
+ #home .entry-grid .entry-card{
+  grid-template-columns:100px minmax(0,1fr)!important;
+  column-gap:12px!important;
+  min-height:160px!important;
+  padding:16px 13px!important;
+ }
+ #home .entry-grid .entry-card:before{width:100px!important;height:108px!important}
+ #home .entry-grid .entry-card strong{font-size:19px!important}
+ #home .entry-grid .entry-card small{font-size:12px!important}
+ #home .entry-grid .entry-card .entry-link{font-size:12px!important}
+}
+</style>
