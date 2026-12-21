@@ -1295,6 +1295,9 @@ async function saveRoster(){return api('save',{scope:'roster',payload:{names:Arr
 async function login(which){
  if(busy)return;
  const flow=++authFlowVersion;busy=true;status('');
+ const activeButton=$(which==='teacher'?'teacherConfirm':'studentEnter');
+ const originalLabel=activeButton?.textContent||'دخول';
+ if(activeButton){activeButton.disabled=true;activeButton.textContent='جارٍ الدخول…';activeButton.setAttribute('aria-busy','true');}
  const code=($(which==='teacher'?'teacherPassword':'studentCode')?.value||'').trim().replace(/\s+/g,'');
  try{
   const a=await api('login',{role:which,code});
@@ -1317,7 +1320,7 @@ async function login(which){
   }
   persistSession();status('');window.scrollTo(0,0);
  }catch(e){if(flow===authFlowVersion)status(e.message==='invalid_credentials'?'بيانات الدخول غير صحيحة. تحققي من الرمز.':'تعذر تسجيل الدخول: '+e.message);}
- finally{if(flow===authFlowVersion)busy=false;}
+ finally{if(flow===authFlowVersion){busy=false;if(activeButton){activeButton.disabled=false;activeButton.textContent=originalLabel;activeButton.removeAttribute('aria-busy');}}}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#teacherConfirm,#studentEnter');if(!b||bypass)return;e.preventDefault();e.stopImmediatePropagation();login(b.id==='teacherConfirm'?'teacher':'student');},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target?.id==='teacherPassword'){e.preventDefault();$('teacherConfirm')?.click();}else if(e.key==='Enter'&&e.target?.id==='studentCode'){e.preventDefault();$('studentEnter')?.click();}},true);
@@ -1652,6 +1655,14 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
 })();
 </script>
 
+
+<style id="faster-login-experience">
+#accessGate .gate-card input{font-size:17px!important;min-height:48px!important}
+#accessGate .gate-card button{min-height:48px!important;transition:opacity .15s ease,transform .15s ease}
+#accessGate .gate-card button:disabled{opacity:.68;cursor:wait;transform:none}
+#accessGate .gate-card button:focus-visible,#accessGate .gate-card input:focus-visible{outline:3px solid #d99abb;outline-offset:2px}
+#gateError{min-height:22px}
+</style>
 </body></html>
 
 <style id="student-page-v37">
