@@ -1637,7 +1637,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
  document.addEventListener('click',e=>{const b=e.target.closest('[data-notice-id]');if(!b)return;const n=currentNotices().find(x=>String(x.id)===b.dataset.noticeId);if(n)goToNotice(n);});
  window.addEventListener('storage',render);window.addEventListener('a40-notice-change',render);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudRefresh();});
- const obs=new MutationObserver(ensureBell);obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+ // أُلغي مراقب DOM العام لأنه كان يعيد بناء التنبيهات عند كل تغيير ويسبب تعليق الصفحة.
  ensureBell();cloudRefresh();setInterval(()=>{cloudRefresh();ensureBell();},10000);
  // Student submits a worksheet: send the teacher a direct link to that student's pending work.
  document.addEventListener('click',e=>{if(!e.target.closest('#saveStudentSheet'))return;const name=window.__ingazatiCloudName||'',title=document.querySelector('#studentWorkEditor h3')?.textContent||'ورقة عمل';setTimeout(()=>{const status=document.getElementById('studentSheetStatus');if(!status||!status.textContent.includes('بنجاح'))return;const arr=window.data?.[name]||[],index=arr.findIndex(x=>x.name===title&&x.submitted&&!x.corrected);notify('teacher','وصل حل الواجب من '+name+' — '+title,{student:name,index,kind:'assignment'});},500);},true);
