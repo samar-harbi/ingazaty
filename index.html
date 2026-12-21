@@ -1373,18 +1373,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
  document.addEventListener('a40-notice-change',()=>{if(window.__ingazatiSessionRole!=='teacher'||!window.__ingazatiSessionToken)return;let items=[];try{items=JSON.parse(localStorage.getItem('ingazati_a40_notifications')||'[]').slice(0,60);}catch(_){}saveScope('notifications',{items}).catch(e=>console.warn('Cloud notification sync failed',e));});
 })();
 </script>
-<script id="ingazati-cloud-notifications-v1">
-(function(){
- const API='https://xzybdqefqnaxivelfnvb.supabase.co/functions/v1/ingazati-api';
- const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk2NzQ5NDgzLCJleHAiOjIxMTIzMjU0ODN9.NQOQZnrDfZAn_tCAplfNcyS4DQOs-93amY2ISJm6KYc';
- const read=()=>{try{return JSON.parse(localStorage.getItem('ingazati_a40_notifications')||'[]')}catch(_){return[]}};
- document.addEventListener('a40-notice-change',async()=>{
-   const t=document.getElementById('teacherLogoutV34');
-   if(!t||t.style.display==='none')return;
-   try{const r=await fetch(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+(window.__ingazatiSessionToken||''),'Content-Type':'application/json'},body:JSON.stringify({action:'save',scope:'notifications',payload:{items:read().slice(0,60)}})});if(!r.ok)throw new Error('save failed');}catch(e){console.warn('Cloud notification save failed',e);}
- });
-})();
-</script>
+<!-- أزيلت كتلة مزامنة التنبيهات المكررة؛ المزامنة الأساسية موجودة في ingazati-cloud-persistence-fixes-v2. -->
 <script id="ingazati-delete-cloud-silent-v2">
 (function(){
  'use strict';
@@ -1638,7 +1627,7 @@ document.addEventListener('click',e=>{if(e.target?.id==='saveStudentSheet'){cons
  window.addEventListener('storage',render);window.addEventListener('a40-notice-change',render);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudRefresh();});
  // أُلغي مراقب DOM العام لأنه كان يعيد بناء التنبيهات عند كل تغيير ويسبب تعليق الصفحة.
- ensureBell();cloudRefresh();setInterval(()=>{cloudRefresh();ensureBell();},10000);
+ ensureBell();cloudRefresh();
  // Student submits a worksheet: send the teacher a direct link to that student's pending work.
  document.addEventListener('click',e=>{if(!e.target.closest('#saveStudentSheet'))return;const name=window.__ingazatiCloudName||'',title=document.querySelector('#studentWorkEditor h3')?.textContent||'ورقة عمل';setTimeout(()=>{const status=document.getElementById('studentSheetStatus');if(!status||!status.textContent.includes('بنجاح'))return;const arr=window.data?.[name]||[],index=arr.findIndex(x=>x.name===title&&x.submitted&&!x.corrected);notify('teacher','وصل حل الواجب من '+name+' — '+title,{student:name,index,kind:'assignment'});},500);},true);
  // Teacher sends a worksheet: notify the student and route to that worksheet.
