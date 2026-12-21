@@ -492,7 +492,7 @@ window.addTreasureForCurrentStudent=async function(){
   items.splice(0,items.length,...before);window.renderTeacherTreasureList?.();
   alert('لم يتم حفظ المورد: '+(e.message||'تحققي من الاتصال ثم حاولي مجددًا.'));
  }finally{if(btn){btn.disabled=false;btn.textContent='＋ إضافة إلى كنز الطالبة';}}
-};}}; 
+};
 window.deleteTreasureForCurrentStudent=async function(i){const items=(window.ingazatiStudentTreasures&&window.ingazatiStudentTreasures[current])||[];if(!items[i])return;if(!confirm('هل تريدين حذف هذا المورد من كنز الطالبة؟'))return;const removed=items.splice(i,1)[0];try{await window.persistStudentTreasures(current);renderTeacherTreasureList();}catch(e){items.splice(i,0,removed);alert('تعذر حفظ الحذف: '+e.message);}};
 
 function goHome(){document.getElementById('profile').classList.add('hidden');document.getElementById('home').classList.remove('hidden');}
